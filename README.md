@@ -25,7 +25,7 @@ Esta parte es para quien descarga el proyecto y quiere dejarlo funcionando. Todo
 
 ### 1. Tener Python instalado
 
-Hace falta Python 3. El proyecto se desarrolló con la versión 3.14; si usas otra y alguna librería no se instala, prueba con esa. Para ver si ya lo tienes:
+Hace falta Python 3. El proyecto se desarrolló y se prueba con la versión 3.13 (la misma de la imagen Docker, `python:3.13-slim`); si usas otra y alguna librería no se instala, prueba con esa. Para ver si ya lo tienes:
 
 | Sistema | Comando |
 |---|---|
@@ -71,10 +71,15 @@ Con el entorno activado:
 
 | Sistema | Comando |
 |---|---|
-| Windows | `pip install -r requirements.txt` |
-| macOS / Linux | `pip3 install -r requirements.txt` |
+| Windows | `pip install -r requirements-dev.txt` |
+| macOS / Linux | `pip3 install -r requirements-dev.txt` |
 
-Dentro del entorno activo `pip` también funciona en macOS y Linux. Si en cualquier sistema el comando no se reconoce, sirve `python -m pip install -r requirements.txt`.
+Dentro del entorno activo `pip` también funciona en macOS y Linux. Si en cualquier sistema el comando no se reconoce, sirve `python -m pip install -r requirements-dev.txt`.
+
+Las librerías están en dos archivos:
+
+- `requirements.txt`: solo lo que el servicio de portería necesita al ejecutarse. Es lo que se instala en la imagen Docker.
+- `requirements-dev.txt`: incluye el anterior y suma pytest y las librerías que usan los demás scripts de `src/`. Es el que se instala en el entorno de trabajo.
 
 ### 5. Crear el archivo `.env`
 
