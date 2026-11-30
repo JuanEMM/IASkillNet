@@ -1,0 +1,265 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Arquitectura del servicio de portería</title>
+<!--
+  Fuente del diagrama docs/diagrama_arquitectura.png.
+  Para regenerar el PNG (desde la raiz del repo, en Windows):
+    "C:\Program Files\Google\Chrome\Application\chrome.exe" --headless=new --disable-gpu
+      --hide-scrollbars --force-device-scale-factor=2 --window-size=1680,960
+      --screenshot=docs/diagrama_arquitectura.png docs/diagrama_arquitectura.html
+  Regla: los rotulos de las cajas deben coincidir con los nombres de la seccion 3 de
+  docs/ficha_diseno_funcional.md (Gemini, Chroma, Orquestación, Servicio FastAPI, Contenedor Docker).
+-->
+<style>
+  :root {
+    --azul: #1f6feb;    --azul-claro: #eaf2ff;
+    --teal: #0f9b83;    --teal-claro: #e7f8f4;
+    --naranjo: #f0602a; --naranjo-claro: #fff1ea;
+    --morado: #7b4fd6;  --morado-claro: #f3edff;
+    --ambar: #e3900b;   --ambar-claro: #fff6e5;
+    --gris: #5d6675;    --gris-claro: #f4f5f7;
+    --verde: #2f9a4c;   --verde-claro: #ecf8ef;
+    --texto: #111827;   --sub: #4b5563;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 1680px; height: 960px; overflow: hidden; background: #ffffff;
+    font-family: "Segoe UI", system-ui, -apple-system, sans-serif; color: var(--texto);
+  }
+  .lienzo { position: relative; width: 1680px; height: 960px; }
+
+  .titulo {
+    position: absolute; left: 340px; top: 20px; width: 1000px; height: 76px;
+    border-radius: 38px; background: linear-gradient(90deg, #1457d1, #2f80f5);
+    color: #fff; font-size: 38px; font-weight: 700;
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 6px 18px rgba(31, 111, 235, .25);
+  }
+  .subtitulo {
+    position: absolute; left: 0; top: 108px; width: 1680px; text-align: center;
+    font-size: 18px; color: var(--sub);
+  }
+
+  .frontera {
+    position: absolute; left: 440px; top: 158px; width: 810px; height: 640px;
+    border: 3px dashed var(--azul); border-radius: 22px; background: rgba(234, 242, 255, .45);
+  }
+  .frontera-rotulo {
+    position: absolute; left: 22px; top: 14px; display: flex; align-items: center; gap: 12px;
+    font-size: 24px; font-weight: 700; color: var(--azul);
+  }
+  .frontera-rotulo small { font-size: 16px; font-weight: 500; color: var(--sub); margin-left: 4px; }
+  .nota {
+    position: absolute; left: 0; bottom: 16px; width: 100%; text-align: center;
+    font-size: 16.5px; font-style: italic; color: var(--sub);
+  }
+
+  .caja {
+    position: absolute; border: 3px solid; border-radius: 18px; background: #fff;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    text-align: center; padding: 12px 16px; box-shadow: 0 4px 14px rgba(17, 24, 39, .08);
+  }
+  .caja.fila { flex-direction: row; justify-content: flex-start; text-align: left; gap: 16px; padding: 12px 20px; }
+  .caja h2 { font-size: 25px; font-weight: 700; line-height: 1.15; margin-top: 8px; }
+  .caja.fila h2 { margin-top: 0; }
+  .caja p { font-size: 15.5px; color: var(--sub); line-height: 1.38; margin-top: 6px; }
+  .caja code {
+    font-family: Consolas, "Cascadia Mono", monospace; font-size: 14.5px; color: #1f2937;
+    background: rgba(17, 24, 39, .06); padding: 1px 5px; border-radius: 5px;
+  }
+  .caja svg { flex: none; }
+
+  .guardia  { left: 20px;   top: 262px; width: 240px; height: 220px; border-color: var(--gris);    background: var(--gris-claro); }
+  .fastapi  { left: 490px;  top: 258px; width: 270px; height: 228px; border-color: var(--azul);    background: var(--azul-claro); }
+  .orq      { left: 900px;  top: 222px; width: 290px; height: 300px; border-color: var(--teal);    background: var(--teal-claro); }
+  .logs     { left: 900px;  top: 610px; width: 290px; height: 120px; border-color: var(--verde);   background: var(--verde-claro); }
+  .gemini   { left: 1360px; top: 190px; width: 300px; height: 190px; border-color: var(--naranjo); background: var(--naranjo-claro); }
+  .chroma   { left: 1360px; top: 420px; width: 300px; height: 200px; border-color: var(--morado);  background: var(--morado-claro); }
+  .env      { left: 20px;   top: 600px; width: 380px; height: 130px; border-color: var(--ambar);   background: var(--ambar-claro); }
+
+  .flechas { position: absolute; left: 0; top: 0; }
+
+  .etq {
+    position: absolute; transform: translate(-50%, -50%); white-space: nowrap;
+    font-size: 15px; font-weight: 600; color: var(--texto);
+    background: #fff; padding: 2px 8px; border-radius: 8px;
+  }
+  .etq.clave { color: #9a5b00; font-style: italic; font-weight: 600; background: rgba(255, 255, 255, .9); }
+
+  .pie {
+    position: absolute; left: 20px; top: 826px; width: 1640px; height: 116px;
+    border-radius: 18px; background: #eef4ff;
+    display: flex; flex-direction: column; justify-content: center; gap: 12px; padding: 0 28px;
+  }
+  .pie .fila1 { display: flex; align-items: center; gap: 10px; flex-wrap: nowrap; }
+  .pie .fila1 strong { font-size: 18px; color: #1e3a8a; margin-right: 6px; white-space: nowrap; }
+  .chip {
+    display: inline-flex; align-items: baseline; gap: 6px; white-space: nowrap;
+    background: #fff; border: 1.5px solid #c7d7f5; border-radius: 999px; padding: 4px 12px;
+    font-size: 15px;
+  }
+  .chip span { color: var(--sub); font-size: 12.5px; text-transform: uppercase; letter-spacing: .03em; }
+  .chip b { color: var(--texto); }
+  .pie .fila2 { display: flex; align-items: center; gap: 34px; font-size: 15px; color: var(--sub); }
+  .pie .fila2 div { display: flex; align-items: center; gap: 10px; }
+</style>
+</head>
+<body>
+<div class="lienzo">
+
+  <div class="titulo">Arquitectura del servicio de portería</div>
+  <div class="subtitulo">Extracción de guías de transporte y consultas con fuente sobre los ingresos de camiones · cada flecha dice qué viaja por ella</div>
+
+  <!-- Frontera del contenedor -->
+  <div class="frontera">
+    <div class="frontera-rotulo">
+      <svg width="54" height="38" viewBox="0 0 64 44" aria-hidden="true">
+        <g fill="#1f6feb">
+          <rect x="14" y="11" width="8" height="7" rx="1"/><rect x="23" y="11" width="8" height="7" rx="1"/>
+          <rect x="32" y="11" width="8" height="7" rx="1"/><rect x="23" y="3" width="8" height="7" rx="1"/>
+          <rect x="5" y="19" width="8" height="6" rx="1"/><rect x="14" y="19" width="8" height="6" rx="1"/>
+          <rect x="23" y="19" width="8" height="6" rx="1"/><rect x="32" y="19" width="8" height="6" rx="1"/>
+          <rect x="41" y="19" width="8" height="6" rx="1"/>
+          <path d="M1 27h52c2-6 6-8 10-7-1 3-3 5-6 6-4 11-16 16-29 16C12 42 3 36 1 27z"/>
+        </g>
+      </svg>
+      <span>Contenedor Docker (frontera)<small>imagen python:3.13-slim</small></span>
+    </div>
+    <div class="nota">La clave no vive en la imagen: entra al arrancar el contenedor (--env-file .env).</div>
+  </div>
+
+  <!-- Flechas -->
+  <svg class="flechas" width="1680" height="960" viewBox="0 0 1680 960" aria-hidden="true">
+    <defs>
+      <marker id="m-azul" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1f6feb"/></marker>
+      <marker id="m-naranjo" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#f0602a"/></marker>
+      <marker id="m-morado" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#7b4fd6"/></marker>
+      <marker id="m-verde" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#2f9a4c"/></marker>
+      <marker id="m-ambar" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#e3900b"/></marker>
+    </defs>
+    <g fill="none" stroke-width="3.5" stroke-linecap="round">
+      <!-- Guardia <-> Servicio FastAPI -->
+      <path d="M266 338 H486" stroke="#1f6feb" marker-end="url(#m-azul)"/>
+      <path d="M484 410 H264" stroke="#1f6feb" marker-end="url(#m-azul)"/>
+      <!-- Servicio FastAPI <-> Orquestación -->
+      <path d="M766 330 H896" stroke="#1f6feb" marker-end="url(#m-azul)"/>
+      <path d="M894 402 H764" stroke="#1f6feb" marker-end="url(#m-azul)"/>
+      <!-- Orquestación <-> Gemini -->
+      <path d="M1196 262 H1356" stroke="#f0602a" marker-end="url(#m-naranjo)"/>
+      <path d="M1354 318 H1194" stroke="#f0602a" marker-end="url(#m-naranjo)"/>
+      <!-- Orquestación <-> Chroma -->
+      <path d="M1196 462 H1356" stroke="#7b4fd6" marker-end="url(#m-morado)"/>
+      <path d="M1354 512 H1194" stroke="#7b4fd6" marker-end="url(#m-morado)"/>
+      <!-- Orquestación -> Logs JSON -->
+      <path d="M1045 528 V606" stroke="#2f9a4c" stroke-dasharray="2 7" marker-end="url(#m-verde)"/>
+      <!-- Archivo .env -> Servicio FastAPI (clave al arrancar) -->
+      <path d="M404 665 C540 665 625 612 625 490" stroke="#e3900b" stroke-dasharray="10 8" marker-end="url(#m-ambar)"/>
+    </g>
+  </svg>
+
+  <div class="etq" style="left:375px; top:318px;">texto de la guía o pregunta</div>
+  <div class="etq" style="left:375px; top:432px;">JSON con fuentes y trace_id</div>
+  <div class="etq" style="left:830px; top:310px;">guía o pregunta</div>
+  <div class="etq" style="left:830px; top:424px;">respuesta JSON</div>
+  <div class="etq" style="left:1275px; top:240px;">prompt con contexto</div>
+  <div class="etq" style="left:1275px; top:340px;">JSON con items</div>
+  <div class="etq" style="left:1275px; top:440px;">pregunta</div>
+  <div class="etq" style="left:1275px; top:534px;">fragmentos con fuente</div>
+  <div class="etq" style="left:1128px; top:567px;">eventos con trace_id</div>
+  <div class="etq clave" style="left:528px; top:622px;">clave, al arrancar</div>
+
+  <!-- Cajas -->
+  <div class="caja guardia">
+    <svg width="52" height="52" viewBox="0 0 52 52" aria-hidden="true">
+      <circle cx="26" cy="15" r="11" fill="#1f6feb"/>
+      <path d="M5 49 C5 34 15 28 26 28 C37 28 47 34 47 49 Z" fill="#1f6feb"/>
+    </svg>
+    <h2>Guardia de portería</h2>
+    <p>curl o cliente HTTP</p>
+  </div>
+
+  <div class="caja fastapi">
+    <svg width="52" height="52" viewBox="0 0 52 52" aria-hidden="true">
+      <circle cx="26" cy="26" r="17.5" fill="none" stroke="#1f6feb" stroke-width="9" stroke-dasharray="7.2 6.55"/>
+      <circle cx="26" cy="26" r="14" fill="#1f6feb"/>
+      <circle cx="26" cy="26" r="6" fill="#eaf2ff"/>
+    </svg>
+    <h2>Servicio FastAPI</h2>
+    <p><code>POST /extracciones</code><br><code>POST /consultas</code><br><code>GET /ingresos/{patente}</code><br>errores con formato único</p>
+  </div>
+
+  <div class="caja orq">
+    <svg width="52" height="52" viewBox="0 0 52 52" aria-hidden="true">
+      <rect x="9" y="3" width="34" height="46" rx="7" fill="#0f9b83"/>
+      <path d="M17 16h18M17 25h18M17 34h11" stroke="#e7f8f4" stroke-width="4" stroke-linecap="round"/>
+    </svg>
+    <h2>Orquestación</h2>
+    <p>LangChain: extraer la guía y validar patente y RUT; recuperar, filtrar inyección y generar con citas</p>
+    <p>LangGraph: aprobación humana de cada nueva versión del prompt</p>
+  </div>
+
+  <div class="caja logs fila">
+    <svg width="48" height="48" viewBox="0 0 52 52" aria-hidden="true">
+      <rect x="3" y="7" width="46" height="38" rx="7" fill="#2f9a4c"/>
+      <path d="M12 19l8 7-8 7" fill="none" stroke="#ecf8ef" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M25 33h15" stroke="#ecf8ef" stroke-width="4" stroke-linecap="round"/>
+    </svg>
+    <div>
+      <h2>Logs JSON</h2>
+      <p>salida estándar: longitudes, conteos y tokens, sin texto ni RUT</p>
+    </div>
+  </div>
+
+  <div class="caja gemini">
+    <svg width="52" height="52" viewBox="-26 -26 52 52" aria-hidden="true">
+      <path d="M0 -25 C2 -8 8 -2 25 0 C8 2 2 8 0 25 C-2 8 -8 2 -25 0 C-8 -2 -2 -8 0 -25Z" fill="#f0602a"/>
+    </svg>
+    <h2>Gemini (API)</h2>
+    <p><code>gemini-3.5-flash-lite</code><br>embeddings <code>gemini-embedding-001</code></p>
+  </div>
+
+  <div class="caja chroma">
+    <svg width="52" height="52" viewBox="0 0 52 52" aria-hidden="true">
+      <ellipse cx="26" cy="11" rx="18" ry="7" fill="#7b4fd6"/>
+      <path d="M8 11v29c0 4 8 7 18 7s18-3 18-7V11c0 4-8 7-18 7S8 15 8 11z" fill="#7b4fd6"/>
+      <path d="M8 21c0 4 8 7 18 7s18-3 18-7M8 31c0 4 8 7 18 7s18-3 18-7" fill="none" stroke="#f3edff" stroke-width="3"/>
+    </svg>
+    <h2>Chroma</h2>
+    <p>carpeta <code>indice_gate2/</code> montada como volumen · 27 documentos simulados</p>
+  </div>
+
+  <div class="caja env fila">
+    <svg width="48" height="52" viewBox="0 0 52 54" aria-hidden="true">
+      <path d="M10 3h22l13 13v31a4 4 0 0 1-4 4H10a4 4 0 0 1-4-4V7a4 4 0 0 1 4-4z" fill="none" stroke="#e3900b" stroke-width="4" stroke-linejoin="round"/>
+      <path d="M32 3v13h13" fill="none" stroke="#e3900b" stroke-width="4" stroke-linejoin="round"/>
+      <path d="M14 27h22M14 35h22M14 43h13" stroke="#e3900b" stroke-width="4" stroke-linecap="round"/>
+    </svg>
+    <div>
+      <h2>Archivo .env</h2>
+      <p><code>GEMINI_API_KEY</code> · fuera de git</p>
+    </div>
+  </div>
+
+  <!-- Pie: correspondencia con la seccion 3 y leyenda -->
+  <div class="pie">
+    <div class="fila1">
+      <strong>Nombre en la sección 3 = rótulo de la caja:</strong>
+      <div class="chip"><span>Modelo</span><b>Gemini</b></div>
+      <div class="chip"><span>Vector store</span><b>Chroma</b></div>
+      <div class="chip"><span>Orquestación</span><b>Orquestación</b></div>
+      <div class="chip"><span>Exposición</span><b>Servicio FastAPI</b></div>
+      <div class="chip"><span>Empaquetado</span><b>Contenedor Docker</b></div>
+    </div>
+    <div class="fila2">
+      <div><svg width="46" height="10"><path d="M2 5H44" stroke="#1f6feb" stroke-width="3.5" stroke-linecap="round"/></svg>dato de cada petición</div>
+      <div><svg width="46" height="10"><path d="M2 5H44" stroke="#e3900b" stroke-width="3.5" stroke-dasharray="10 8" stroke-linecap="round"/></svg>configuración (la clave)</div>
+      <div><svg width="46" height="10"><path d="M2 5H44" stroke="#2f9a4c" stroke-width="3.5" stroke-dasharray="2 7" stroke-linecap="round"/></svg>registro de eventos</div>
+      <div><svg width="46" height="14"><rect x="2" y="2" width="42" height="10" rx="3" fill="none" stroke="#1f6feb" stroke-width="2.5" stroke-dasharray="6 4"/></svg>frontera del contenedor</div>
+    </div>
+  </div>
+
+</div>
+</body>
+</html>

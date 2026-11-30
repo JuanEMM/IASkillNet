@@ -1,7 +1,7 @@
 # Decisión de arquitectura: elección de modelo
   
  ## Modelo elegido
-  Modelo de gemini, para la funcionalidad principal
+  Modelo de gemini (`gemini-3.5-flash-lite`), para la funcionalidad principal
  ## Diagrama de arquitectura
   Diagramna en Docs/diagrama_arquitectura.png, detallado
  ## Comparación de candidatos
@@ -27,6 +27,6 @@ Calidad de la respuesta
 Gemini responde las tres partes de la pregunta (fecha, clima y limitaciones) de forma ordenada, aunque genérica. OpenRouter es más específica y útil en las limitaciones, pero no entrega la fecha ni el clima.
 
  ## Justificación
-  Por respuesta más ordenada y limitaciones, se usará Gemini. El ejercicio se realizó con Gemini 2.5, pero para el proyecto se usará la versión 3.8, que es más actualizada y mejor; además, los tiempos son mejores (no se utlizo porque esta presentado problema por posible actualización).
+  Por respuesta más ordenada y limitaciones, se usará Gemini. El ejercicio se realizó con Gemini 2.5, pero para el proyecto se usa `gemini-3.5-flash-lite`, la versión más estable: con ella corrieron sin errores las 4 consultas de la evidencia del Gate 2 (`docs/evidencia_gate2.json`). La versión 3.8 es más actualizada, pero se descartó porque presentaba problemas, posiblemente por una actualización.
  ## Alternativa descartada y por qué
   Se descartó OpenRouter(Grok 4.7) por el hecho de que no pudo confirmar su fecha de actualización, además de ser un poco más lento, aunque sus respuestas fueron más precisas y no tan genéricas como Gemini. Se limitaba mucho (se nego a dar fecha y clima), ademas de ser mas cara.

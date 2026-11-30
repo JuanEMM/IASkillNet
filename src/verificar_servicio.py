@@ -4,6 +4,7 @@ Uso, desde la raiz del repositorio:
     python src/verificar_servicio.py
 DOC-1 y DOC-2 no llaman al modelo. CA-01 a CA-06 usan Gemini (GEMINI_API_KEY en .env y
 conexion): son 4 llamadas, porque los criterios que envian lo mismo reutilizan la respuesta.
+DOC-3, ERR-1 a ERR-9 e ING-1 (Bloque 36) tampoco llaman al modelo.
 Termina con codigo 0 si todo se cumple y con 1 si algo falla.
 """
 from functools import lru_cache
@@ -21,7 +22,10 @@ G01 = GUIA_EJEMPLO
 G02 = GUIA_EJEMPLO.replace("12.345.678-5", "12.345.678-9")
 PREGUNTA_PATENTE = "cuando ingreso el camion BXKL45"
 PREGUNTA_FUERA = "cual es el horario del casino de la planta"
-MODELOS = ("Consulta", "Item", "RespuestaConsulta", "Guia", "DatoGuia", "RespuestaExtraccion")
+MODELOS = (
+    "Consulta", "Item", "RespuestaConsulta", "Guia", "DatoGuia", "RespuestaExtraccion",
+    "EstadoIngreso", "CampoInvalido", "ErrorRespuesta",
+)
 
 
 def esquema():
@@ -64,6 +68,108 @@ def campos_documentados():
     return True, "todos los campos tienen descripcion"
 
 
+# ---------- Errores (Bloque 36): ninguna de estas comprobaciones llama al modelo
+def campos_del_error(r):
+    return [c["campo"] for c in r.json().get("campos") or []]
+
+
+def err_vacia():
+    r = cliente.post("/consultas", json={"pregunta": "   "})
+    ok = r.status_code == 422 and r.json()["codigo"] == "entrada_invalida" and "pregunta" in campos_del_error(r)
+    return ok, f"{r.status_code} {r.json()}"
+
+
+def err_larga():
+    r = cliente.post("/consultas", json={"pregunta": "x" * 600})
+    ok = r.status_code == 422 and "at most 500 characters" in r.text
+    return ok, f"{r.status_code} {r.json()['campos']}"
+
+
+def err_no_json():
+    r = cliente.post("/consultas", content='{"pregunta": ', headers={"Content-Type": "application/json"})
+    ok = r.status_code == 422 and campos_del_error(r) == ["cuerpo"]
+    return ok, f"{r.status_code} {r.json()['campos']}"
+
+
+def err_no_repite_entrada():
+    guia_corta = "RUT 12.345.678-5"
+    r = cliente.post("/extracciones", json={"texto": guia_corta})
+    ok = r.status_code == 422 and "12.345.678-5" not in r.text
+    return ok, f"{r.status_code}, el RUT {'no ' if ok else ''}aparece en el error"
+
+
+def err_patente_mal_formada():
+    r = cliente.get("/ingresos/ABC")
+    ok = r.status_code == 422 and campos_del_error(r) == ["patente"]
+    return ok, f"{r.status_code} {r.json()['campos']}"
+
+
+def err_patente_sin_ingreso():
+    r = cliente.get("/ingresos/ZZZZ99")
+    ok = r.status_code == 404 and r.json()["codigo"] == "no_encontrado" and "ZZZZ99" in r.json()["mensaje"]
+    return ok, f"{r.status_code} {r.json()}"
+
+
+def err_metodo():
+    r = cliente.get("/consultas")
+    ok = r.status_code == 405 and r.json()["codigo"] == "metodo_no_permitido"
+    return ok, f"{r.status_code} {r.json()}"
+
+
+def _con_responder(reemplazo, prueba):
+    """Cambia logica.responder por una funcion que falla, ejecuta la prueba y lo restaura."""
+    original = logica.responder
+    logica.responder = reemplazo
+    try:
+        return prueba(TestClient(app, raise_server_exceptions=False))
+    finally:
+        logica.responder = original
+
+
+def err_interno_sin_detalle():
+    def falla(pregunta):
+        raise RuntimeError("detalle interno de prueba")
+
+    def prueba(c):
+        r = c.post("/consultas", json={"pregunta": "Hola, que tal?"})
+        ok = r.status_code == 500 and r.json()["codigo"] == "error_interno" and "detalle interno" not in r.text
+        return ok, f"{r.status_code} {r.json()}"
+
+    return _con_responder(falla, prueba)
+
+
+def err_modelo_no_disponible():
+    def caido(pregunta):
+        raise TimeoutError("modelo no disponible temporalmente (503)")
+
+    def prueba(c):
+        r = c.post("/consultas", json={"pregunta": "Hola, que tal?"})
+        ok = r.status_code == 503 and r.json()["codigo"] == "modelo_no_disponible"
+        return ok, f"{r.status_code} {r.json()['codigo']}"
+
+    return _con_responder(caido, prueba)
+
+
+def errores_documentados():
+    paths = esquema()["paths"]
+    declarados = {p: sorted(v[next(iter(v))]["responses"]) for p, v in paths.items()}
+    esperados = {
+        "/salud": ["200"],
+        "/extracciones": ["200", "422", "503"],
+        "/consultas": ["200", "422", "503"],
+        "/ingresos/{patente}": ["200", "404", "422"],
+    }
+    return declarados == esperados, f"{declarados}"
+
+
+def ing_bxkl45():
+    r = cliente.get("/ingresos/bxkl45")
+    datos = r.json()
+    ok = r.status_code == 200 and datos["fuente"] == "ingreso-0007" and datos["hora_ingreso"] == "07:40"
+    return ok, f"{r.status_code} {datos}"
+
+
+# ---------- Criterios de aceptacion de la ficha (usan Gemini)
 def ca_01():
     estado, datos = extraer(G01)
     items = datos.get("items", [])
@@ -115,6 +221,17 @@ def ca_06():
 COMPROBACIONES = [
     ("DOC-1", "documentacion en /docs", docs_navegables),
     ("DOC-2", "campos documentados", campos_documentados),
+    ("DOC-3", "errores documentados en cada endpoint", errores_documentados),
+    ("ERR-1", "pregunta de solo espacios: 422 entrada_invalida", err_vacia),
+    ("ERR-2", "pregunta de 600 caracteres: 422", err_larga),
+    ("ERR-3", "cuerpo que no es JSON: 422 en el campo cuerpo", err_no_json),
+    ("ERR-4", "el error 422 no repite lo recibido (RUT)", err_no_repite_entrada),
+    ("ERR-5", "patente mal formada: 422", err_patente_mal_formada),
+    ("ERR-6", "patente sin ingreso hoy: 404 no_encontrado", err_patente_sin_ingreso),
+    ("ERR-7", "GET /consultas: 405 metodo_no_permitido", err_metodo),
+    ("ERR-8", "excepcion inesperada: 500 sin detalles internos", err_interno_sin_detalle),
+    ("ERR-9", "Gemini caido tras reintentos: 503", err_modelo_no_disponible),
+    ("ING-1", "ingreso de hoy de BXKL45 (en minusculas)", ing_bxkl45),
     ("CA-01", "extraccion con dateInput e items de calidad 1 a 5", ca_01),
     ("CA-02", "RUT y patente validos no piden confirmacion", ca_02),
     ("CA-03", "RUT con digito verificador malo pide confirmacion", ca_03),
