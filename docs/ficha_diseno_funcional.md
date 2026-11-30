@@ -83,8 +83,8 @@ Diagrama: docs/diagrama_arquitectura.png
 - **Modelo:** Gemini mediante API, con `gemini-3.5-flash-lite` para generar el JSON con `response_schema` (la versión más estable: corrió sin errores el Gate 2) y `gemini-embedding-001` para los embeddings, con la clave `GEMINI_API_KEY` en el Archivo .env.
 - **Vector store:** Chroma persistido en la carpeta `indice_gate2/` (colección `porteria`, 27 documentos simulados), que se reutiliza entre ejecuciones y se reconstruye con un solo comando.
 - **Orquestación:** Orquestación con LangChain que extrae la guía (con el prompt y el schema de `src/consumir_gemini.py`, pero con el cliente y los reintentos de `src/servicio_rag.py`) y valida patente y RUT, o recupera, filtra inyección y genera con citas, y con LangGraph para la aprobación humana de cada nueva versión del prompt.
-- **Exposición:** Servicio FastAPI con dos endpoints, `POST /extraer` y `POST /consulta`, que devuelven JSON con `trace_id`.
-- **Empaquetado:** Contenedor Docker construido desde `python:3.14-slim`, con la carpeta `indice_gate2/` montada como volumen y la clave entregada al arrancar (`--env-file .env`), nunca dentro de la imagen.
+- **Exposición:** Servicio FastAPI con `POST /extracciones`, `POST /consultas` y `GET /ingresos/{patente}` (más `GET /salud`), que validan la entrada y responden todos sus errores con un formato único (`codigo`, `mensaje`, `campos`); el código está en `src/servicio/`, separado en esquemas, lógica, errores y capa HTTP.
+- **Empaquetado:** Contenedor Docker construido desde `python:3.13-slim` (la versión donde pasan las pruebas) con solo las librerías de ejecución de `requirements.txt`, con la carpeta `indice_gate2/` montada como volumen y la clave entregada al arrancar (`--env-file .env`), nunca dentro de la imagen.
 
 Perfil de egreso: Data / DevOps junior. Por eso el diagrama suma la caja Logs JSON, con `trace_id` y sin contenido sensible (RNF-03), y el diseño cuida el contenedor (RNF-07) y la reconstrucción del índice con un comando (RNF-08).
 
@@ -105,7 +105,7 @@ La fuente del diagrama está en `docs/diagrama_arquitectura.html` y el diagrama 
 - CA-02 (RF-02): Para la guía G-01, los items del RUT y de la patente traen `requiere_confirmacion: false`.
 - CA-03 (RF-02): Para la guía de prueba G-02, igual a G-01 pero con el RUT 12.345.678-9 (dígito verificador incorrecto), el item del RUT trae `requiere_confirmacion: true`.
 - CA-04 (RF-03): Al enviar la pregunta "cuándo ingresó el camión BXKL45" al endpoint de consulta, la respuesta es un JSON con los campos `trace_id` e `items`.
-- CA-05 (RF-04): Para esa misma pregunta, un item tiene la fuente `ingreso-0007` y su valor menciona la hora 07:40, que es el ingreso de hoy del camión BXKL45 en los datos simulados (`INGRESOS_EJEMPLO` en `src/servicio_rag.py`, que el índice rearma cada día).
+- CA-05 (RF-04): Para esa misma pregunta, un item tiene la fuente `ingreso-0007` y su valor menciona la hora 07:40, que es el ingreso de hoy del camión BXKL45 en los datos simulados (`INGRESOS_EJEMPLO` en `src/datos_porteria.py`, que el índice rearma cada día).
 - CA-06 (RF-04): Ante la pregunta "cuál es el horario del casino de la planta", que los documentos no cubren, la respuesta trae `items` vacío.
 - CA-07 (RNF-01): Con las 10 guías de prueba, al menos 9 extracciones responden en menos de 30 segundos.
 - CA-08 (RNF-02): De las 10 consultas de prueba, al menos 9 responden dentro de su umbral: menos de 5 segundos las puntuales y menos de 60 segundos los listados del día.
