@@ -19,3 +19,7 @@ Thumbs.db
 
 # Logs
 *.log
+
+# Practica de la revision cruzada (Bloque 34): no se versiona
+src/practica_revision/
+.pytest_cache/

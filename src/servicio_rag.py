@@ -80,21 +80,8 @@ CORPUS = [
 # Ingresos de EJEMPLO (datos inventados, RUT enmascarado). Las fechas son relativas al dia en que
 # se arma el indice: cargar_indice() lo rearma si es de otro dia, para que "hoy" siempre tenga datos.
 HOY = datetime.now().date().isoformat()
-# (dias_atras, hora, patente, guia, chofer, carga, kg, bultos, origen, destino, hora_salida, calidad)
-INGRESOS_EJEMPLO = [
-	(2, "08:40", "HJKL93", "100170", "Ana S.", "electrodomesticos", 3400, 85, "San Antonio", "Santiago", "13:05", 5),
-	(2, "14:20", "LMNB64", "100171", "Luis T.", "maderas", 15000, 60, "Concepcion", "Santiago", "17:30", 5),
-	(1, "08:00", "BXKL45", "100198", "Juan P.", "fruta fresca", 1100, 38, "Rancagua", "Santiago", "10:20", 5),
-	(1, "09:30", "TVWX81", "100199", "Rosa C.", "insumos agricolas", 9800, 150, "Talca", "Santiago", "12:45", 4),
-	(1, "13:45", "CPRT72", "100200", "Maria L.", "cajas de vino", 8200, 310, "Curico", "Santiago", "16:10", 5),
-	(1, "15:10", "DFGH18", "100201", "Pedro R.", "cemento en sacos", 21500, 430, "Melipilla", "Santiago", "17:55", 5),
-	(0, "07:40", "BXKL45", "100231", "Juan P.", "fruta fresca", 1200, 40, "Rancagua", "Santiago", None, 5),
-	(0, "08:15", "CPRT72", "100232", "Maria L.", "cajas de vino", 8500, 320, "Curico", "Santiago", None, 5),
-	(0, "09:05", "DFGH18", "100233", "Pedro R.", "cemento en sacos", 22000, 440, "Melipilla", "Santiago", "11:50", 4),
-	(0, "10:30", "HJKL93", "100234", "Ana S.", "electrodomesticos", 3400, 85, "San Antonio", "Santiago", None, 5),
-	(0, "11:20", "LMNB64", "100235", "Luis T.", "maderas", 15000, 60, "Concepcion", "Santiago", None, 3),
-	(0, "12:10", "RSTV27", "100236", "Carla M.", "productos lacteos", 6200, 210, "Osorno", "Santiago", None, 5),
-]
+# Los datos viven en datos_porteria.py, para que el servicio los consulte sin cargar el modelo
+from datos_porteria import INGRESOS_EJEMPLO, fuente_de  # noqa: E402
 
 def ingreso_ejemplo(n, fila):
     dias, hora, patente, guia, chofer, carga, kg, bultos, origen, destino, salida, calidad = fila
@@ -105,7 +92,7 @@ def ingreso_ejemplo(n, fila):
         page_content=(f"Ingreso {fecha} {hora}: camion patente {patente}, guia {guia}, chofer {chofer} "
                       f"(RUT enmascarado), carga {carga} de {kg} kg en {bultos} bultos, de {origen} a "
                       f"{destino}, {estado}, calidad del dato {calidad}.{pendiente}"),
-        metadata={"fuente": f"ingreso-{n:04d}", "fecha": fecha})
+        metadata={"fuente": fuente_de(n), "fecha": fecha})
 
 CORPUS += [ingreso_ejemplo(n, fila) for n, fila in enumerate(INGRESOS_EJEMPLO, start=1)]
 embeddings = GoogleGenerativeAIEmbeddings(model="models/gemini-embedding-001")
