@@ -7,7 +7,8 @@
 - 503 configuracion_incompleta: falta una variable de entorno obligatoria; el mensaje dice
   cual (su nombre, nunca un valor).
 - 500 error_interno: mensaje generico hacia fuera; hacia dentro, un log con metodo, ruta y
-  tipo de excepcion, nunca su mensaje.
+  tipo de excepcion, nunca su mensaje. La excepcion es un contrato incumplido (Bloque 39):
+  su mensaje nombra componente y campos, sin valores, y se registra como detalle.
 """
 import json
 
@@ -16,6 +17,7 @@ from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from servicio.config import ConfiguracionIncompleta
+from servicio.contratos import ContratoIncumplido
 from servicio.logica import logger
 
 CODIGOS = {404: "no_encontrado", 405: "metodo_no_permitido"}
@@ -72,8 +74,11 @@ async def configuracion_incompleta(request, exc):
 
 
 async def error_interno(request, exc):
-    logger.error(json.dumps({"evento": "error_interno", "metodo": request.method,
-                             "ruta": request.url.path, "tipo": type(exc).__name__}))
+    registro = {"evento": "error_interno", "metodo": request.method,
+                "ruta": request.url.path, "tipo": type(exc).__name__}
+    if isinstance(exc, ContratoIncumplido):
+        registro["detalle"] = str(exc)
+    logger.error(json.dumps(registro))
     return error(500, "error_interno", "Ocurrio un error inesperado.")
 
 
