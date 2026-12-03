@@ -25,6 +25,11 @@ def test_no_distingue_mayusculas():
     assert recuperar("CONTINGENCIA") == recuperar("contingencia")
 
 
+def test_la_api_que_no_esta_respondiendo_trae_la_contingencia():
+    for pregunta in ("¿Qué hago si la API no está respondiendo?", "El modelo no respondió, ¿qué hago?"):
+        assert [f["fuente"] for f in recuperar(pregunta)] == ["contingencia.md"]
+
+
 def test_la_pregunta_por_hoy_filtra_por_la_fecha_del_dia():
     pedidos = []
 
