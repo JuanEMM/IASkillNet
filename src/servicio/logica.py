@@ -1,6 +1,7 @@
 """La funcionalidad del servicio de porteria, sin nada de HTTP.
 
-- responder(pregunta): flujo RAG del Modulo 2 (src/servicio_rag.py) sobre indice_gate2/.
+- responder(pregunta): flujo RAG del Modulo 2 (src/servicio_rag.py) sobre indice_gate2/, que
+  arma la cadena de servicio/cadena.py con el indice y el modelo reales (Bloque 39).
 - extraer_guia(texto): prompt y schema de src/consumir_gemini.py con el cliente LangChain y
   los reintentos de cliente.py, mas la validacion por codigo de patente y RUT.
 
