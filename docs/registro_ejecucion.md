@@ -5,10 +5,10 @@
 
 | Campo | Valor |
 |---|---|
-| Fecha (UTC) | 2026-12-03 20:02:54 |
-| Commit del código | e463401 (sin cambios) |
+| Fecha (UTC) | 2026-12-03 20:10:20 |
+| Commit del código | d248f68 (sin cambios) |
 | Python | 3.13.6 |
-| Imágenes | interfaz-porteria:0.1 (healthy), servicio-porteria:0.3 (healthy) |
+| Imágenes | interfaz-porteria:0.1 (healthy), servicio-porteria:0.4 (healthy) |
 
 ## Componentes
 
@@ -16,14 +16,14 @@
 |---|---|---|
 | Interfaz web | real | contenedor interfaz de compose.yaml |
 | API | real | contenedor api de compose.yaml |
+| Registro de ingresos | simulado | datos_porteria.py |
 | Recuperación | simulado | manual en memoria (servicio/cadena.py) |
 | Modelo | simulado | ModeloSimulado, sin red ni clave |
-| Registro de ingresos | simulado | datos_porteria.py |
 
 ## Resultados
 
 - Escenarios: 14 de 14 cumplidos (por la interfaz).
-- Pruebas automáticas: 75 pasan, 0 fallan, 3 omitidas.
+- Pruebas automáticas: 98 pasan, 0 fallan, 6 omitidas.
 - Ajustes: 4 iteraciones, 3 conservadas (ver docs/bitacora_ajustes.md).
 
 | Escenario | Categoría | Resultado |
@@ -46,11 +46,11 @@
 
 ## Qué se observó
 
-Las 14 respuestas se cumplieron por la interfaz y también por la API directa. La recuperación simulada depende de palabras clave literales: "respondió" y "placas" necesitaron un ajuste cada una, y agregar "camion" rompió E-09 y E-10 mientras todas las pruebas automáticas seguían en verde.
+Las 14 respuestas se cumplieron por la interfaz y también por la API directa. La recuperación simulada depende de palabras clave literales: "respondió" y "placas" necesitaron un ajuste cada una, y agregar "camion" rompió E-09 y E-10 mientras todas las pruebas automáticas seguían en verde. Antes de esta ejecución se probó pedir el modelo real sin clave: la API quedó no sana y solo se cumplieron los 2 escenarios de entrada inválida.
 
 ## Qué no se probó
 
-El modelo real (Gemini) ni el índice Chroma: la recuperación y el modelo son simulados, así que las 14 respuestas no demuestran cómo responde Gemini. Tampoco se probó la extracción de guías, la búsqueda por patente ni varios usuarios a la vez; las 3 pruebas omitidas son las que necesitan la clave.
+El modelo real (Gemini) ni el índice Chroma: en esta ejecución la recuperación y el modelo son simulados, así que las 14 respuestas no demuestran cómo responde Gemini. De extremo a extremo tampoco se probó la extracción de guías, la búsqueda por patente ni varios usuarios a la vez; las 6 pruebas omitidas son las que necesitan la clave.
 
 ## Siguiente paso
 
