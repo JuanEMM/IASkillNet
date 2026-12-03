@@ -1,0 +1,29 @@
+# Composicion del servicio de porteria (Bloque 38): la API y una interfaz minima para probarla.
+#     docker compose up -d --build        (apagar: docker compose down)
+# Para validar este archivo usa "docker compose config --quiet": sin --quiet imprime la clave.
+name: servicio-porteria
+
+services:
+  api:
+    build: .
+    image: servicio-porteria:0.3
+    environment:
+      # secreto: sale del .env de la raiz; vacio, el servicio arranca igual
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      ENTORNO: ${ENTORNO:-desarrollo}
+    volumes:
+      - ./indice_gate2:/app/indice_gate2
+    ports:
+      - "8000:8000"
+
+  interfaz:
+    build: ./src/interfaz
+    image: interfaz-porteria:0.1
+    environment:
+      # entre contenedores, el nombre del servicio es la direccion (nunca localhost)
+      API_URL: http://api:8000
+    ports:
+      - "8080:8000"
+    depends_on:
+      api:
+        condition: service_healthy

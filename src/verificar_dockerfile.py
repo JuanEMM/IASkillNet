@@ -1,14 +1,16 @@
 """Comprueba las reglas del Dockerfile del servicio de porteria sin construirlo (Bloque 37).
 
-Uso, desde la raiz del repositorio (ahi estan el Dockerfile y el .dockerignore):
+Uso, desde la raiz del repositorio:
     python src/verificar_dockerfile.py
-    python src/verificar_dockerfile.py otro/Dockerfile
+    python src/verificar_dockerfile.py src/interfaz/Dockerfile
 Termina con codigo 0 solo si se cumplen las siete reglas.
 
 Cambios respecto de la leccion: DF-5 revisa todas las variables de cada ENV o ARG (el Dockerfile
 del proyecto declara tres en una sola instruccion y la leccion solo miraba la primera), y DF-6
-exige "venv", que es el nombre del entorno virtual de este repositorio.
+exige "venv", que es el nombre del entorno virtual de este repositorio. DF-6 lee el
+.dockerignore de la carpeta del Dockerfile revisado (Bloque 38: cada servicio tiene el suyo).
 """
+import os
 import re
 import sys
 
@@ -102,10 +104,11 @@ def sin_secretos(ins):
     return True, "ningun ENV ni ARG con nombre de secreto"
 
 
-def ignora_lo_sensible(_):
-    texto = leer(".dockerignore")
+def ignora_lo_sensible(carpeta):
+    ruta = os.path.join(carpeta, ".dockerignore")
+    texto = leer(ruta)
     if texto is None:
-        return False, "no existe .dockerignore"
+        return False, f"no existe {ruta}"
     lineas = {ln.strip() for ln in texto.splitlines()}
     faltan = [e for e in IGNORAR_MINIMO if e not in lineas]
     if faltan:
@@ -135,9 +138,10 @@ def ejecutar(ruta):
         print(f"No se encontro {ruta}.")
         return False
     ins = instrucciones(texto)
+    carpeta = os.path.dirname(ruta)
     cumplidas = 0
     for id_, descripcion, prueba in COMPROBACIONES:
-        ok, evidencia = prueba(ins)
+        ok, evidencia = prueba(carpeta if prueba is ignora_lo_sensible else ins)
         estado = "PASA " if ok else "FALLA"
         print(f"{estado} {id_} {descripcion} -> {evidencia}")
         cumplidas += 1 if ok else 0

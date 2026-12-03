@@ -1,89 +1,22 @@
-# Plantilla de repositorio base — Especialización en Desarrollo con IA Generativa (Accenture)
+# Servicio de portería
 
-Esta es la estructura base que vas a usar como punto de partida para tu proyecto en este programa. Es la misma estructura que vas a ir ampliando bloque a bloque, hasta llegar a la aplicación completa que entregas en el Gate 3.
+Servicio para la portería de una planta que recibe camiones de transporte: extrae los datos de las guías de transporte, responde consultas sobre ingresos y procedimientos citando la fuente de cada dato, y busca el ingreso de hoy de un camión por su patente. Incluye una interfaz web mínima para probarlo. Los datos son simulados.
 
-## Cómo empezar
+Son dos servicios de Docker Compose: `api` (FastAPI) e `interfaz` (la página de prueba, que llama a la API).
 
-Estos pasos se completan de forma progresiva a lo largo de la Unidad U1.2, no todos el mismo día:
+## Requisitos
 
-1. Descarga este archivo comprimido (adjunto en la plataforma) y descomprímelo en tu computador. Inicializa el control de versiones sobre esa carpeta y registra tu primer commit con esta estructura base, tal como llegó, antes de modificar nada.
-2. Crea tu entorno virtual de Python (por ejemplo, con `venv`) y actívalo.
-3. Instala las dependencias que necesites y regístralas en `requirements.txt` (al inicio puede estar vacío o con muy pocas).
-4. Copia `.env.example` a un archivo nuevo llamado `.env`, y completa ahí tus credenciales reales (llaves de API, tokens). El archivo `.env` nunca se sube al repositorio: ya está excluido en `.gitignore`.
+- Git, para clonar el repositorio.
+- Docker con Compose, en ejecución (en Windows y macOS, Docker Desktop abierto). Comprueba con `docker compose version`.
+- Los puertos 8000 y 8080 libres en tu equipo. `docker ps --filter publish=8000` muestra si lo usa otro contenedor; `netstat -ano | findstr :8000` (Windows) o `lsof -i :8000` (macOS y Linux), si lo usa otro programa.
+- Conexión a internet, para construir las imágenes y para llamar a Gemini.
+- Opcional, solo para los verificadores: Python 3.13 y las librerías de `requirements-dev.txt` (ver "Desarrollo sin Docker").
 
-## Estructura de carpetas
+Todos los comandos se ejecutan desde la raíz del repositorio.
 
-- `src/` : todo el código fuente de tu proyecto va aquí.
-- `docs/` : documentación técnica del proyecto (diagramas, decisiones de arquitectura, notas). 
-- `requirements.txt` : dependencias de Python de tu proyecto, para que cualquier otra persona pueda reconstruir tu entorno con un solo comando.
-- `.env.example` : plantilla de las variables de entorno que tu proyecto necesita, sin valores reales. Tu archivo `.env` real (con tus credenciales) nunca se commitea.
-- `.gitignore` : le dice a Git qué archivos y carpetas ignorar (entre ellos, tu entorno virtual y tu archivo `.env`).
+## Configuración
 
-## Instalación y uso
-
-Esta parte es para quien descarga el proyecto y quiere dejarlo funcionando. Todos los comandos se escriben en una terminal, ubicado en la carpeta del proyecto (la que contiene `src/` y `requirements.txt`).
-
-### 1. Tener Python instalado
-
-Hace falta Python 3. El proyecto se desarrolló y se prueba con la versión 3.13 (la misma de la imagen Docker, `python:3.13-slim`); si usas otra y alguna librería no se instala, prueba con esa. Para ver si ya lo tienes:
-
-| Sistema | Comando |
-|---|---|
-| Windows | `python --version` |
-| macOS / Linux | `python3 --version` |
-
-Si no aparece una versión, hay que instalarlo:
-
-- **Windows:** descarga el instalador desde python.org y marca la casilla "Add python.exe to PATH" antes de instalar. Ya trae `pip`.
-- **macOS:** instalador de python.org o, si usas Homebrew, `brew install python`. Ya trae `pip` (se usa como `pip3`).
-- **Linux:** en Debian o Ubuntu, `sudo apt install python3 python3-pip python3-venv`. En Fedora, `sudo dnf install python3 python3-pip`.
-
-### 2. Crear el entorno virtual
-
-El entorno virtual deja las librerías del proyecto en una carpeta propia (`venv`) para que no se mezclen con las del resto del computador.
-
-| Sistema | Comando |
-|---|---|
-| Windows | `python -m venv venv` |
-| macOS / Linux | `python3 -m venv venv` |
-
-### 3. Activar el entorno
-
-| Sistema | Comando |
-|---|---|
-| Windows (PowerShell) | `venv\Scripts\Activate.ps1` |
-| Windows (cmd) | `venv\Scripts\activate.bat` |
-| macOS / Linux | `source venv/bin/activate` |
-
-**Observación:** revisa cómo se llama la carpeta del entorno en tu proyecto, porque puede haberse creado con un punto al principio (`.venv`), por ejemplo si la creó el editor (VS Code lo hace así). En ese caso el nombre de la carpeta cambia en el comando:
-
-| Sistema | Comando si la carpeta es `.venv` |
-|---|---|
-| Windows (PowerShell) | `.venv\Scripts\Activate.ps1` |
-| Windows (cmd) | `.venv\Scripts\activate.bat` |
-| macOS / Linux | `source .venv/bin/activate` |
-
-Cuando quedó activo, la terminal muestra `(venv)` al comienzo de la línea. En PowerShell, si aparece un error diciendo que la ejecución de scripts está deshabilitada, escribe `Set-ExecutionPolicy -Scope Process -ExecutionPolicy RemoteSigned` (vale solo para esa ventana) y vuelve a activar. Para salir del entorno: `deactivate`.
-
-### 4. Instalar las librerías
-
-Con el entorno activado:
-
-| Sistema | Comando |
-|---|---|
-| Windows | `pip install -r requirements-dev.txt` |
-| macOS / Linux | `pip3 install -r requirements-dev.txt` |
-
-Dentro del entorno activo `pip` también funciona en macOS y Linux. Si en cualquier sistema el comando no se reconoce, sirve `python -m pip install -r requirements-dev.txt`.
-
-Las librerías están en dos archivos:
-
-- `requirements.txt`: solo lo que el servicio de portería necesita al ejecutarse. Es lo que se instala en la imagen Docker.
-- `requirements-dev.txt`: incluye el anterior y suma pytest y las librerías que usan los demás scripts de `src/`. Es el que se instala en el entorno de trabajo.
-
-### 5. Crear el archivo `.env`
-
-El proyecto lee sus claves desde un archivo `.env` en la raíz. No viene en el repositorio, pero sí una plantilla, `.env.example`, que se copia con el nombre `.env`:
+1. Copia el archivo de ejemplo:
 
 | Sistema | Comando |
 |---|---|
@@ -91,55 +24,96 @@ El proyecto lee sus claves desde un archivo `.env` en la raíz. No viene en el r
 | Windows (cmd) | `copy .env.example .env` |
 | macOS / Linux | `cp .env.example .env` |
 
-Después abre el `.env` con cualquier editor y completa cada línea:
+2. Abre `.env` y completa los valores, sin comillas y sin espacios alrededor del signo igual:
 
-| Variable | Tipo | Para qué sirve |
+| Variable | Tipo | De dónde sale |
 |---|---|---|
-| `GEMINI_API_KEY` | Secreto | Clave de Gemini, se genera en Google AI Studio (aistudio.google.com/apikey). Sin ella el servicio arranca igual, `/salud` informa `sin clave` y las consultas y extracciones responden 503. |
-| `OPENROUTER_API_KEY` | Secreto | El servicio no la usa. Puede quedar vacía. |
-| `ENTORNO` | Configuración | `desarrollo` (valor por omisión) o `produccion`. |
+| `GEMINI_API_KEY` | Secreto | Se genera en Google AI Studio (aistudio.google.com/apikey). Sin ella el servicio arranca igual: `/salud` informa `sin clave`, la búsqueda por patente funciona, y las consultas y extracciones responden 503. |
+| `ENTORNO` | Configuración, opcional | `desarrollo` (valor por omisión) o `produccion`. |
+| `OPENROUTER_API_KEY` | Secreto, opcional | El servicio no la usa y Compose no la entrega a los contenedores. Déjala vacía. |
 
-Los valores van sin comillas y sin espacios alrededor del `=`. El `.env` no se sube al repositorio (está en `.gitignore`), así que cada persona tiene el suyo con sus propias claves.
+El archivo `.env` no se sube a git ni entra en las imágenes. La dirección con que la interfaz llega a la API (`API_URL`) ya está en `compose.yaml` y no hay que cambiarla.
 
-### 6. Ejecutar
+Para revisar la composición usa siempre `docker compose config --quiet`, que no imprime nada si está bien. Sin `--quiet`, ese comando muestra la clave en la pantalla.
 
-Desde la raíz del proyecto y con el entorno activo (dentro del entorno `python` funciona igual en los tres sistemas).
-
-Consulta de ejemplo a Gemini:
+## Cómo arrancar
 
 ```
-python src/consumir_gemini.py
+docker compose up -d --build
 ```
 
-Envía una guía de transporte de ejemplo y muestra el JSON con los datos extraídos (`dateInput` y `items`). Si algo falla, por ejemplo falta la clave o no hay conexión, imprime "No se pudo completar la operación:" y el motivo.
+La primera construcción tarda unos minutos. La interfaz arranca cuando la API ya está sana. Cuando el comando termina, la solución queda en:
 
-Prueba de consistencia de los prompts:
+- API y su documentación: http://127.0.0.1:8000/docs
+- Interfaz web: http://127.0.0.1:8080
+
+## Cómo comprobar que funciona
+
+1. `docker compose ps` debe mostrar `api` e `interfaz` con estado `healthy` (puede tardar unos segundos).
+2. http://127.0.0.1:8000/salud debe responder `"estado":"ok"`, con `"modelo":"configurado"` si definiste la clave o `"modelo":"sin clave"` si no.
+3. En http://127.0.0.1:8080, escribe `BXKL45` en "Ingreso de hoy por patente" y pulsa Buscar: debe aparecer `"hora_ingreso": "07:40"` y `"fuente": "ingreso-0007"`. Funciona sin clave.
+4. En el mismo lugar, pregunta `cuando ingreso el camion BXKL45` y pulsa Preguntar. Con clave, aparece un item con la fuente `ingreso-0007`; sin clave, el error `configuracion_incompleta`.
+5. Opcional, con el entorno de Python activo:
+
+| Comando | Resultado esperado |
+|---|---|
+| `python src/verificar_stack.py` | 7 de 7 comprobaciones. Levanta la composición, la prueba y **la apaga** al terminar. Sin clave omite los 3 casos que llaman a Gemini. |
+| `python src/verificar_dockerfile.py` | 7 de 7 reglas (imagen de la API). |
+| `python src/verificar_dockerfile.py src/interfaz/Dockerfile` | 7 de 7 reglas (imagen de la interfaz). |
+| `python src/buscar_secretos.py servicio-porteria:0.3` | 5 de 5 comprobaciones. |
+| `python src/verificar_entrega.py` | 7 de 7 comprobaciones, cuando la verificación cruzada ya está registrada. |
+
+## Cómo detener
 
 ```
-python src/prompts/test_consistencia.py
+docker compose down
 ```
 
-Prueba cada prompt de `src/prompts/banco.py` tres veces e imprime cuántas respuestas fueron válidas, por ejemplo `obtener_datos_guia: 3/3 respuestas válidas`. El resultado también queda guardado en `src/prompts/registro_resultados.json`. Hace 9 llamadas reales a la API (3 prompts por 3 intentos), así que gasta un poco de cuota.
+Detiene y elimina los contenedores y la red. Las imágenes quedan para la próxima vez; `docker compose down --rmi all` las elimina también.
 
-### 7. Servicio en Docker
+## Problemas frecuentes
 
-La imagen se construye sin ningún secreto; las variables se entregan al crear el contenedor. Con Docker en marcha y desde la raíz (el último comando es para PowerShell; en macOS y Linux se usa `$(pwd)/indice_gate2` y `\` para cortar la línea):
+- **`port is already allocated` o `address already in use`.** Otro contenedor o programa usa el puerto. Detenlo, o cambia el número de la izquierda en `ports` de `compose.yaml` (si lo haces, cambia también las direcciones al inicio de `src/verificar_stack.py`).
+- **El error nombra `dockerDesktopLinuxEngine` o `docker daemon`.** Docker no está en ejecución: ábrelo y repite el comando.
+- **`/salud` dice `sin clave` y la definiste en `.env`.** Las variables se fijan al crear el contenedor: ejecuta `docker compose up -d` otra vez. Una variable `GEMINI_API_KEY` definida en la terminal tiene prioridad sobre el `.env`.
+- **503 `configuracion_incompleta`.** Falta la clave. **503 `modelo_no_disponible`.** Gemini no responde o se agotó la cuota: reintenta más tarde.
+- **500 `error_interno` en consultas o extracciones.** Revisa que la clave sea válida y mira `docker compose logs api`.
+- **La interfaz responde 502 `api_no_disponible`.** La API no está en marcha: mira `docker compose logs api`.
+- **En Linux, la API no puede escribir el índice.** El contenedor corre con un usuario sin privilegios: da permiso con `chmod -R a+rwX indice_gate2`.
+- **`git status` muestra cambios en `indice_gate2/` después de consultar.** Es esperado: el índice rearma cada día los ingresos de ejemplo.
+- **Una clave real quedó en un commit, una imagen o un mensaje.** Primero revócala y genera otra; limpiar viene después.
 
-```
-docker build -t servicio-porteria:0.3 .
-docker run -d --name porteria -p 8000:8000 --env-file .env `
-  --mount "type=bind,src=$PWD\indice_gate2,dst=/app/indice_gate2" servicio-porteria:0.3
-```
+## Verificación cruzada
 
-`http://127.0.0.1:8000/salud` dice el entorno y si la clave llegó (`configurado` o `sin clave`), nunca cuál es. Las variables se fijan al crear el contenedor: si cambias el `.env`, elimínalo con `docker rm -f porteria` y créalo de nuevo.
+El registro de la revisión de un par, siguiendo solo este README, está en `docs/verificacion_cruzada.md`.
 
-Antes de subir cambios, comprueba que no quedó ningún secreto en los archivos, en git ni en la imagen:
+## Desarrollo sin Docker
 
-```
-python src/buscar_secretos.py servicio-porteria:0.3
-```
+El proyecto se desarrolla y se prueba con Python 3.13 (la versión de la imagen, `python:3.13-slim`).
 
-Si una clave real llegó a un commit, a una imagen o a un mensaje, primero se revoca y se genera otra; limpiar viene después.
+| Paso | Windows (PowerShell) | macOS / Linux |
+|---|---|---|
+| Crear el entorno | `python -m venv venv` | `python3 -m venv venv` |
+| Activarlo | `venv\Scripts\Activate.ps1` | `source venv/bin/activate` |
+| Instalar librerías | `pip install -r requirements-dev.txt` | `pip install -r requirements-dev.txt` |
+
+En PowerShell, si la ejecución de scripts está deshabilitada, escribe `Set-ExecutionPolicy -Scope Process -ExecutionPolicy RemoteSigned` y vuelve a activar. En cmd se activa con `venv\Scripts\activate.bat`.
+
+Con el entorno activo:
+
+- `uvicorn servicio.main:app --app-dir src --reload` levanta solo la API, en http://127.0.0.1:8000/docs, leyendo el `.env` de la raíz.
+- `python -m pytest -q` ejecuta la tabla de casos; sin clave omite los que llaman a Gemini.
+- `python src/consumir_gemini.py` envía una guía de ejemplo a Gemini y muestra el JSON extraído.
+- `python src/prompts/test_consistencia.py` prueba cada prompt de `src/prompts/banco.py` tres veces (9 llamadas reales, gasta cuota).
+
+## Estructura de carpetas
+
+- `src/` : todo el código. La API está en `src/servicio/`, la interfaz en `src/interfaz/` (con su propio `Dockerfile`) y los verificadores sueltos en `src/`.
+- `docs/` : documentación técnica (ficha de diseño, diagramas, decisiones, registros).
+- `indice_gate2/` : índice Chroma, que se monta como volumen en la API.
+- `compose.yaml` y `Dockerfile` : la composición y la imagen de la API.
+- `requirements.txt` : lo que la API necesita al ejecutarse. `requirements-dev.txt` suma las librerías de pruebas y de los demás scripts.
+- `.env.example` : plantilla de las variables, sin valores secretos.
 
 ## Reglas que se mantienen durante todo el programa
 
