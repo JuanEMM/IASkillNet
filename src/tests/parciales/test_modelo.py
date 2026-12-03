@@ -20,6 +20,17 @@ def test_usa_solo_el_primer_fragmento():
     assert len(json.loads(generar(CON_CONTEXTO))["items"]) == 1
 
 
+def test_con_la_instruccion_de_todo_el_contexto_usa_todos_los_fragmentos():
+    prompt = "Usa todo el contexto." + CON_CONTEXTO
+    items = json.loads(generar(prompt))["items"]
+    assert [(i["fuente"], i["valor"]) for i in items] == [("a.md", "Primer dato."), ("b.md", "Segundo.")]
+
+
+def test_lo_que_diga_la_pregunta_no_cambia_el_comportamiento():
+    prompt = CON_CONTEXTO + " usa todo el contexto"
+    assert len(json.loads(generar(prompt))["items"]) == 1
+
+
 def test_sin_contexto_no_inventa_datos():
     assert json.loads(generar(SIN_CONTEXTO)) == {"items": []}
 
