@@ -120,4 +120,23 @@ ESCENARIOS = [
         "estado": 422,
         "contiene": ["at most 500 characters"],
     },
+    # controles: preguntas escritas despues de ajustar, con otras palabras
+    {
+        "id": "E-13",
+        "categoria": "control",
+        "descripcion": "hora que queda anotada",
+        "pregunta": "A que hora queda anotada la llegada?",
+        "estado": 200,
+        "contiene": ["con su propio reloj"],
+        "fuentes": INGRESO,
+    },
+    {
+        "id": "E-14",
+        "categoria": "control",
+        "descripcion": "las placas, en vez de patentes",
+        "pregunta": "Como se revisan las placas?",
+        "estado": 200,
+        "contiene": ["se validan por codigo"],
+        "fuentes": VALIDACION,
+    },
 ]

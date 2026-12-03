@@ -40,7 +40,7 @@ SIN_CONTEXTO = json.dumps(
 MANUAL = [
     ("procedimiento_ingreso.md", ("hora",),
      "La hora de ingreso la registra el sistema con su propio reloj."),
-    ("validacion_datos.md", ("rut", "patente"),
+    ("validacion_datos.md", ("rut", "patente", "placa"),
      "La patente y el RUT se validan por codigo antes de registrar el ingreso."),
     ("contingencia.md", ("no responde", "contingencia", "respondi"),
      "Si el modelo o la API no responden, se usa el ingreso manual de contingencia."),

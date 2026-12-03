@@ -30,6 +30,10 @@ def test_la_api_que_no_esta_respondiendo_trae_la_contingencia():
         assert [f["fuente"] for f in recuperar(pregunta)] == ["contingencia.md"]
 
 
+def test_placa_trae_el_fragmento_de_validacion():
+    assert [f["fuente"] for f in recuperar("Como se revisan las placas?")] == ["validacion_datos.md"]
+
+
 def test_la_pregunta_por_hoy_filtra_por_la_fecha_del_dia():
     pedidos = []
 
