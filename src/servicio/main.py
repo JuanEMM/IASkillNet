@@ -3,11 +3,13 @@
 Arranque, desde la raiz del repositorio (ahi estan .env e indice_gate2/):
     uvicorn servicio.main:app --app-dir src --reload
 """
+from pathlib import Path as Ruta
 from typing import Annotated
 
+from dotenv import load_dotenv
 from fastapi import FastAPI, HTTPException, Path
 
-from servicio import logica
+from servicio import config, logica
 from servicio.errores import registrar
 from servicio.esquemas import (
     Consulta,
@@ -17,6 +19,10 @@ from servicio.esquemas import (
     RespuestaConsulta,
     RespuestaExtraccion,
 )
+
+# Solo para correr en el equipo: pasa el .env de la raiz al entorno, sin exigirlo. En el
+# contenedor no hay .env y las variables llegan al arrancarlo; las ya definidas mandan.
+load_dotenv(Ruta(__file__).resolve().parents[2] / ".env")
 
 app = FastAPI(
     title="Servicio de porteria",
@@ -31,7 +37,8 @@ NO_ENCONTRADO = {404: {"model": ErrorRespuesta, "description": "La patente no ti
 MODELO_NO_DISPONIBLE = {
     503: {
         "model": ErrorRespuesta,
-        "description": "Gemini no responde tras los reintentos: usar el ingreso manual de contingencia.",
+        "description": "Gemini no responde tras los reintentos, o el servicio arranco sin su clave: "
+                       "usar el ingreso manual de contingencia.",
     }
 }
 PATENTE = r"^(?:[A-Za-z]{4}\d{2}|[A-Za-z]{2}\d{4})$"
@@ -39,7 +46,9 @@ PATENTE = r"^(?:[A-Za-z]{4}\d{2}|[A-Za-z]{2}\d{4})$"
 
 @app.get("/salud", tags=["sistema"], summary="Comprobar el servicio")
 def salud():
-    return {"estado": "ok"}
+    """Dice si hay clave del modelo, nunca cual es."""
+    modelo = "configurado" if config.modelo_configurado() else "sin clave"
+    return {"estado": "ok", "entorno": config.entorno(), "modelo": modelo}
 
 
 @app.post(

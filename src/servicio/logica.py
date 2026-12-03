@@ -17,6 +17,7 @@ from datetime import datetime
 from pathlib import Path
 
 from datos_porteria import INGRESOS_EJEMPLO, fuente_de
+from servicio import config
 
 RAIZ = Path(__file__).resolve().parents[2]
 INDICE_DIR = RAIZ / "indice_gate2"
@@ -43,6 +44,9 @@ def _obtener_rag():
     """Carga servicio_rag.py y el indice persistido la primera vez que se necesitan."""
     global _rag
     if _rag is None:
+        # servicio_rag crea sus clientes de Gemini al importarse y ellos leen la clave del
+        # entorno: se comprueba antes, para fallar con un mensaje claro si falta
+        config.clave_modelo()
         import servicio_rag
 
         servicio_rag.INDICE_DIR = str(INDICE_DIR)
@@ -90,11 +94,13 @@ def _obtener_extractor():
     """Crea el cliente de Gemini para la extraccion la primera vez que se necesita."""
     global _extractor
     if _extractor is None:
+        clave = config.clave_modelo()
         from consumir_gemini import INSTRUCCIONES, MODEL, response_schema
         from langchain_google_genai import ChatGoogleGenerativeAI
 
         llm = ChatGoogleGenerativeAI(
-            model=MODEL, response_mime_type="application/json", response_schema=response_schema
+            model=MODEL, api_key=clave, response_mime_type="application/json",
+            response_schema=response_schema,
         )
         _extractor = (llm, INSTRUCCIONES)
     return _extractor

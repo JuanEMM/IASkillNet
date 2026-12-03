@@ -91,15 +91,13 @@ El proyecto lee sus claves desde un archivo `.env` en la raíz. No viene en el r
 | Windows (cmd) | `copy .env.example .env` |
 | macOS / Linux | `cp .env.example .env` |
 
-Después abre el `.env` con cualquier editor y reemplaza el valor de ejemplo de cada línea por tu clave:
+Después abre el `.env` con cualquier editor y completa cada línea:
 
-```
-GEMINI_API_KEY=tu_clave_de_gemini
-OPENROUTER_API_KEY=tu_clave_de_openrouter
-```
-
-- `GEMINI_API_KEY` es obligatoria. Se genera en Google AI Studio (aistudio.google.com/apikey).
-- `OPENROUTER_API_KEY` solo se usa en `src/consumir_openrouter.py`. Si no vas a correr ese script, puedes dejarla como está.
+| Variable | Tipo | Para qué sirve |
+|---|---|---|
+| `GEMINI_API_KEY` | Secreto | Clave de Gemini, se genera en Google AI Studio (aistudio.google.com/apikey). Sin ella el servicio arranca igual, `/salud` informa `sin clave` y las consultas y extracciones responden 503. |
+| `OPENROUTER_API_KEY` | Secreto | El servicio no la usa. Puede quedar vacía. |
+| `ENTORNO` | Configuración | `desarrollo` (valor por omisión) o `produccion`. |
 
 Los valores van sin comillas y sin espacios alrededor del `=`. El `.env` no se sube al repositorio (está en `.gitignore`), así que cada persona tiene el suyo con sus propias claves.
 
@@ -122,6 +120,26 @@ python src/prompts/test_consistencia.py
 ```
 
 Prueba cada prompt de `src/prompts/banco.py` tres veces e imprime cuántas respuestas fueron válidas, por ejemplo `obtener_datos_guia: 3/3 respuestas válidas`. El resultado también queda guardado en `src/prompts/registro_resultados.json`. Hace 9 llamadas reales a la API (3 prompts por 3 intentos), así que gasta un poco de cuota.
+
+### 7. Servicio en Docker
+
+La imagen se construye sin ningún secreto; las variables se entregan al crear el contenedor. Con Docker en marcha y desde la raíz (el último comando es para PowerShell; en macOS y Linux se usa `$(pwd)/indice_gate2` y `\` para cortar la línea):
+
+```
+docker build -t servicio-porteria:0.3 .
+docker run -d --name porteria -p 8000:8000 --env-file .env `
+  --mount "type=bind,src=$PWD\indice_gate2,dst=/app/indice_gate2" servicio-porteria:0.3
+```
+
+`http://127.0.0.1:8000/salud` dice el entorno y si la clave llegó (`configurado` o `sin clave`), nunca cuál es. Las variables se fijan al crear el contenedor: si cambias el `.env`, elimínalo con `docker rm -f porteria` y créalo de nuevo.
+
+Antes de subir cambios, comprueba que no quedó ningún secreto en los archivos, en git ni en la imagen:
+
+```
+python src/buscar_secretos.py servicio-porteria:0.3
+```
+
+Si una clave real llegó a un commit, a una imagen o a un mensaje, primero se revoca y se genera otra; limpiar viene después.
 
 ## Reglas que se mantienen durante todo el programa
 
