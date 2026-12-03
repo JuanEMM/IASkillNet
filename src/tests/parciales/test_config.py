@@ -14,6 +14,18 @@ def test_entorno_toma_el_valor_de_la_variable(monkeypatch):
     assert config.entorno() == "produccion"
 
 
+def test_por_omision_las_consultas_usan_la_cadena_real(monkeypatch):
+    monkeypatch.delenv("MODELO", raising=False)
+    assert config.modelo_pedido() == "real"
+    monkeypatch.setenv("MODELO", "")
+    assert config.modelo_pedido() == "real"
+
+
+def test_la_cadena_simulada_se_pide_con_la_variable(monkeypatch):
+    monkeypatch.setenv("MODELO", "simulado")
+    assert config.modelo_pedido() == "simulado"
+
+
 def test_sin_clave_el_modelo_no_esta_configurado(monkeypatch):
     monkeypatch.delenv("GEMINI_API_KEY", raising=False)
     assert config.modelo_configurado() is False

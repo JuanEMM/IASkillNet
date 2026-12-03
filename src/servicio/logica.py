@@ -18,7 +18,7 @@ from datetime import datetime
 from pathlib import Path
 
 from datos_porteria import INGRESOS_EJEMPLO, fuente_de
-from servicio import config
+from servicio import cadena, config
 
 RAIZ = Path(__file__).resolve().parents[2]
 INDICE_DIR = RAIZ / "indice_gate2"
@@ -56,10 +56,22 @@ def _obtener_rag():
     return _rag
 
 
+def _responder_simulado(pregunta):
+    """La misma cadena con sus componentes simulados: sin clave, red ni indice (Bloque 40)."""
+    trace_id = "trace-" + uuid.uuid4().hex[:8]
+    _evento("consulta_recibida", trace_id, pregunta_len=len(pregunta))
+    texto, fuentes = cadena.ejecutar(
+        pregunta, anotar=lambda nombre, **campos: _evento(nombre, trace_id, **campos))
+    return {"trace_id": trace_id, "respuesta": texto, "fuentes": fuentes}
+
+
 def responder(pregunta):
     """Devuelve trace_id, los items con su fuente y las fuentes recuperadas."""
-    rag, vectorstore, estado_indice = _obtener_rag()
-    resultado = rag.responder(pregunta, vectorstore, estado_indice)
+    if config.modelo_pedido() == "simulado":
+        resultado = _responder_simulado(pregunta)
+    else:
+        rag, vectorstore, estado_indice = _obtener_rag()
+        resultado = rag.responder(pregunta, vectorstore, estado_indice)
     datos = json.loads(resultado["respuesta"])
     return {
         "trace_id": resultado["trace_id"],

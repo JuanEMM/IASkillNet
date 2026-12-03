@@ -15,6 +15,11 @@ def entorno():
     return os.environ.get("ENTORNO", "desarrollo")
 
 
+def modelo_pedido():
+    """Que cadena atiende las consultas: "real" (Chroma y Gemini, por omision) o "simulado"."""
+    return os.environ.get("MODELO") or "real"
+
+
 def modelo_configurado():
     return bool(os.environ.get("GEMINI_API_KEY"))
 
