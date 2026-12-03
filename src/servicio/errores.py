@@ -4,6 +4,8 @@
 - 404 / 405: errores que lanzan las rutas, con su codigo estable.
 - 503 modelo_no_disponible: Gemini no respondio tras los reintentos (riesgo de la matriz:
   caida o cuota de la API); se indica el ingreso manual de contingencia.
+- 503 configuracion_incompleta: falta una variable de entorno obligatoria; el mensaje dice
+  cual (su nombre, nunca un valor).
 - 500 error_interno: mensaje generico hacia fuera; hacia dentro, un log con metodo, ruta y
   tipo de excepcion, nunca su mensaje.
 """
@@ -13,6 +15,7 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
+from servicio.config import ConfiguracionIncompleta
 from servicio.logica import logger
 
 CODIGOS = {404: "no_encontrado", 405: "metodo_no_permitido"}
@@ -57,6 +60,17 @@ async def modelo_no_disponible(request, exc):
     )
 
 
+async def configuracion_incompleta(request, exc):
+    # el mensaje lo escribe config.py: nombra la variable que falta, no trae valores
+    logger.error(json.dumps({"evento": "configuracion_incompleta",
+                             "metodo": request.method, "ruta": request.url.path}))
+    return error(
+        503,
+        "configuracion_incompleta",
+        f"{exc} Usa el ingreso manual de contingencia.",
+    )
+
+
 async def error_interno(request, exc):
     logger.error(json.dumps({"evento": "error_interno", "metodo": request.method,
                              "ruta": request.url.path, "tipo": type(exc).__name__}))
@@ -67,4 +81,5 @@ def registrar(app):
     app.add_exception_handler(RequestValidationError, entrada_invalida)
     app.add_exception_handler(StarletteHTTPException, error_http)
     app.add_exception_handler(TimeoutError, modelo_no_disponible)
+    app.add_exception_handler(ConfiguracionIncompleta, configuracion_incompleta)
     app.add_exception_handler(Exception, error_interno)
