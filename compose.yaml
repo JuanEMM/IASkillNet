@@ -6,13 +6,15 @@ name: servicio-porteria
 services:
   api:
     build: .
-    image: servicio-porteria:0.3
+    image: servicio-porteria:0.4
     environment:
       # secreto: sale del .env de la raiz; vacio, el servicio arranca igual
       GEMINI_API_KEY: ${GEMINI_API_KEY:-}
       ENTORNO: ${ENTORNO:-desarrollo}
-      # real (Chroma y Gemini) o simulado (manual en memoria, sin clave)
-      MODELO: ${MODELO:-real}
+      # vacio o real: Chroma y Gemini; simulado: manual en memoria, sin clave.
+      # Escrito "real" y sin clave, la API se declara no sana, salvo PERMITIR_RESPALDO=1
+      MODELO: ${MODELO:-}
+      PERMITIR_RESPALDO: ${PERMITIR_RESPALDO:-0}
     volumes:
       - ./indice_gate2:/app/indice_gate2
     ports:

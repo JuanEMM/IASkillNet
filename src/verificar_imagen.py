@@ -25,7 +25,7 @@ from casos import CASOS, ejecutar_caso
 RAIZ = Path(__file__).resolve().parents[1]
 ENV = RAIZ / ".env"
 INDICE = RAIZ / "indice_gate2"
-IMAGEN = sys.argv[1] if len(sys.argv) > 1 else "servicio-porteria:0.3"
+IMAGEN = sys.argv[1] if len(sys.argv) > 1 else "servicio-porteria:0.4"
 NOMBRE = "verificacion-imagen"
 PUERTO = 8099
 BASE = f"http://127.0.0.1:{PUERTO}"

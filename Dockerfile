@@ -1,9 +1,9 @@
 # Imagen del servicio de porteria (Bloques 37 y 38). Construir desde la raiz del repositorio:
-#     docker build -t servicio-porteria:0.3 .
+#     docker build -t servicio-porteria:0.4 .
 # Se construye sin secretos (ni ENV, ni ARG, ni COPY de .env): la clave entra al arrancar,
 # y el indice Chroma se monta como volumen:
 #     docker run -d --name porteria -p 8000:8000 --env-file .env \
-#       --mount type=bind,src="$(pwd)/indice_gate2",dst=/app/indice_gate2 servicio-porteria:0.3
+#       --mount type=bind,src="$(pwd)/indice_gate2",dst=/app/indice_gate2 servicio-porteria:0.4
 FROM python:3.13-slim
 
 # TZ: la hora de ingreso la pone el reloj del sistema, y el de un contenedor viene en UTC

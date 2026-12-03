@@ -2,7 +2,7 @@
 
 Uso, desde la raiz del repositorio:
     python src/buscar_secretos.py
-    python src/buscar_secretos.py servicio-porteria:0.3
+    python src/buscar_secretos.py servicio-porteria:0.4
 El nombre de la imagen es opcional: sin el, SEC-5 no la revisa. Termina con codigo 0 solo si
 se cumplen las cinco comprobaciones. Los valores hallados se muestran ocultos.
 
