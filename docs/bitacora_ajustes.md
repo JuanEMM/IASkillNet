@@ -5,6 +5,7 @@ Las cifras se miden con `python src/ejecutar_escenarios.py`, por la interfaz y c
 | Iteración | Qué falló | Palanca | Cambio | Antes | Después | Decisión |
 |---|---|---|---|---|---|---|
 | 1 | E-04 y E-05: las preguntas con "no está respondiendo" y "no respondió" no encuentran nada | configuración (palabras clave) | agregar "respondi" a las palabras del fragmento de contingencia | 9 de 12 | 11 de 12 | conservar |
+| 2 | E-07: la respuesta a una pregunta compuesta tenía una sola parte | prompt (instrucciones) | pedir en INSTRUCCIONES que cada parte se responda "usando todo el contexto" | 11 de 12 | 12 de 12 | conservar |
 
 ## Línea de base: clasificación de las fallas
 
