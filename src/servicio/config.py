@@ -20,6 +20,16 @@ def modelo_pedido():
     return os.environ.get("MODELO") or "real"
 
 
+def real_exigido():
+    """True si alguien escribio MODELO=real; vacio usa el real pero deja arrancar sin clave."""
+    return os.environ.get("MODELO") == "real"
+
+
+def respaldo_permitido():
+    """El respaldo solo se activa si alguien lo permite a proposito."""
+    return os.environ.get("PERMITIR_RESPALDO", "0") == "1"
+
+
 def modelo_configurado():
     return bool(os.environ.get("GEMINI_API_KEY"))
 

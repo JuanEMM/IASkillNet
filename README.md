@@ -30,6 +30,8 @@ Todos los comandos se ejecutan desde la raíz del repositorio.
 |---|---|---|
 | `GEMINI_API_KEY` | Secreto | Se genera en Google AI Studio (aistudio.google.com/apikey). Sin ella el servicio arranca igual: `/salud` informa `sin clave`, la búsqueda por patente funciona, y las consultas y extracciones responden 503. |
 | `ENTORNO` | Configuración, opcional | `desarrollo` (valor por omisión) o `produccion`. |
+| `MODELO` | Configuración, opcional | Quién atiende las consultas. Vacío (por omisión) o `real`: Chroma y Gemini. `simulado`: un manual en memoria y un modelo simulado, sin clave. Con `real` escrito y sin clave, la API se declara no sana. |
+| `PERMITIR_RESPALDO` | Configuración, opcional | `0` (por omisión). `1` permite que un respaldo simulado atienda las consultas si falta la clave; `/salud` lo muestra. Ver `docs/respaldos.md`. |
 | `OPENROUTER_API_KEY` | Secreto, opcional | El servicio no la usa y Compose no la entrega a los contenedores. Déjala vacía. |
 
 El archivo `.env` no se sube a git ni entra en las imágenes. La dirección con que la interfaz llega a la API (`API_URL`) ya está en `compose.yaml` y no hay que cambiarla.
@@ -60,7 +62,7 @@ La primera construcción tarda unos minutos. La interfaz arranca cuando la API y
 | `python src/verificar_stack.py` | 7 de 7 comprobaciones. Levanta la composición, la prueba y **la apaga** al terminar. Sin clave omite los 3 casos que llaman a Gemini. |
 | `python src/verificar_dockerfile.py` | 7 de 7 reglas (imagen de la API). |
 | `python src/verificar_dockerfile.py src/interfaz/Dockerfile` | 7 de 7 reglas (imagen de la interfaz). |
-| `python src/buscar_secretos.py servicio-porteria:0.3` | 5 de 5 comprobaciones. |
+| `python src/buscar_secretos.py servicio-porteria:0.4` | 5 de 5 comprobaciones. |
 | `python src/verificar_entrega.py` | 7 de 7 comprobaciones, cuando la verificación cruzada ya está registrada. |
 
 ## Cómo detener
@@ -76,7 +78,7 @@ Detiene y elimina los contenedores y la red. Las imágenes quedan para la próxi
 - **`port is already allocated` o `address already in use`.** Otro contenedor o programa usa el puerto. Detenlo, o cambia el número de la izquierda en `ports` de `compose.yaml` (si lo haces, cambia también las direcciones al inicio de `src/verificar_stack.py`).
 - **El error nombra `dockerDesktopLinuxEngine` o `docker daemon`.** Docker no está en ejecución: ábrelo y repite el comando.
 - **`/salud` dice `sin clave` y la definiste en `.env`.** Las variables se fijan al crear el contenedor: ejecuta `docker compose up -d` otra vez. Una variable `GEMINI_API_KEY` definida en la terminal tiene prioridad sobre el `.env`.
-- **503 `configuracion_incompleta`.** Falta la clave. **503 `modelo_no_disponible`.** Gemini no responde o se agotó la cuota: reintenta más tarde.
+- **503 `configuracion_incompleta`.** Falta la clave. **503 `modelo_no_disponible`.** Gemini no responde o se agotó la cuota (reintenta más tarde), o definiste `MODELO=real` sin clave.
 - **500 `error_interno` en consultas o extracciones.** Revisa que la clave sea válida y mira `docker compose logs api`.
 - **La interfaz responde 502 `api_no_disponible`.** La API no está en marcha: mira `docker compose logs api`.
 - **En Linux, la API no puede escribir el índice.** El contenedor corre con un usuario sin privilegios: da permiso con `chmod -R a+rwX indice_gate2`.

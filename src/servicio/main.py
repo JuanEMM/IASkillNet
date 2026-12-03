@@ -8,8 +8,9 @@ from typing import Annotated
 
 from dotenv import load_dotenv
 from fastapi import FastAPI, HTTPException, Path
+from fastapi.responses import JSONResponse
 
-from servicio import config, logica
+from servicio import config, logica, respaldo
 from servicio.errores import registrar
 from servicio.esquemas import (
     Consulta,
@@ -44,11 +45,23 @@ MODELO_NO_DISPONIBLE = {
 PATENTE = r"^(?:[A-Za-z]{4}\d{2}|[A-Za-z]{2}\d{4})$"
 
 
-@app.get("/salud", tags=["sistema"], summary="Comprobar el servicio")
+@app.get(
+    "/salud",
+    tags=["sistema"],
+    summary="Comprobar el servicio",
+    responses={503: {"description": "Se pidio el modelo real, no esta disponible y no se permitio el respaldo."}},
+)
 def salud():
-    """Dice si hay clave del modelo, nunca cual es."""
+    """Dice si hay clave del modelo, nunca cual es, y quien atiende las consultas:
+    real, simulado, respaldo o ninguno."""
     modelo = "configurado" if config.modelo_configurado() else "sin clave"
-    return {"estado": "ok", "entorno": config.entorno(), "modelo": modelo}
+    datos = {"entorno": config.entorno(), "modelo": modelo}
+    try:
+        activo = respaldo.elegir_modelo().nombre
+    except respaldo.ModeloNoDisponible as error:
+        fallo = {"estado": "error", **datos, "modelo_activo": "ninguno", "motivo": str(error)}
+        return JSONResponse(fallo, status_code=503)
+    return {"estado": "ok", **datos, "modelo_activo": activo}
 
 
 @app.post(

@@ -2,6 +2,7 @@
 
 Uso, desde la raiz del repositorio, con la composicion levantada con MODELO=simulado:
     python src/registrar_ejecucion.py
+El modo del modelo y de la recuperacion no se escribe a mano: se le pregunta a /salud.
 
 Escribe solo la zona automatica (entre AUTO:INICIO y AUTO:FIN).
 Lo que escribas fuera de esa zona se conserva.
@@ -35,10 +36,17 @@ NO_ES_CODIGO = (":!docs/registro_ejecucion.md", ":!indice_gate2")
 COMPONENTES = [
     ("Interfaz web", "real", "contenedor interfaz de compose.yaml"),
     ("API", "real", "contenedor api de compose.yaml"),
-    ("Recuperación", "simulado", "manual en memoria (servicio/cadena.py)"),
-    ("Modelo", "simulado", "ModeloSimulado, sin red ni clave"),
     ("Registro de ingresos", "simulado", "datos_porteria.py"),
 ]
+
+# segun quien atienda: (detalle de la recuperacion, detalle del modelo)
+DETALLES = {
+    "simulado": ("manual en memoria (servicio/cadena.py)", "ModeloSimulado, sin red ni clave"),
+    "respaldo": ("manual en memoria, porque sin clave no hay embeddings",
+                 "ModeloRespaldo, porque el modelo real no está disponible"),
+    "real": ("índice Chroma (indice_gate2/) con embeddings de Gemini", "modelo real de Gemini"),
+    "ninguno": ("ninguna disponible", "ningún modelo disponible"),
+}
 
 PARTE_MANUAL = """## Qué se observó
 
@@ -100,6 +108,21 @@ def iteraciones():
     return len(filas), conservadas
 
 
+def modelo_activo():
+    """Pregunta a la API que modelo atiende: no lo declara el script."""
+    try:
+        datos = httpx2.get(ee.DESTINOS["api"] + "/salud", timeout=5).json()
+    except (httpx2.HTTPError, ValueError):
+        return "desconocido"
+    return datos.get("modelo_activo", "desconocido")
+
+
+def componentes():
+    modo = modelo_activo()
+    recuperacion, modelo = DETALLES.get(modo, ("no se pudo consultar", "no se pudo consultar"))
+    return COMPONENTES + [("Recuperación", modo, recuperacion), ("Modelo", modo, modelo)]
+
+
 def zona_automatica():
     resultados = ee.correr("interfaz")
     cumplidos = sum(1 for r in resultados if not r["motivos"])
@@ -121,7 +144,7 @@ def zona_automatica():
         "| Componente | Modo | Detalle |",
         "|---|---|---|",
     ]
-    lineas += [f"| {c} | {m} | {d} |" for c, m, d in COMPONENTES]
+    lineas += [f"| {c} | {m} | {d} |" for c, m, d in componentes()]
     lineas += [
         "",
         "## Resultados",

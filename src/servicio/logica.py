@@ -18,7 +18,7 @@ from datetime import datetime
 from pathlib import Path
 
 from datos_porteria import INGRESOS_EJEMPLO, fuente_de
-from servicio import cadena, config
+from servicio import cadena, config, respaldo
 
 RAIZ = Path(__file__).resolve().parents[2]
 INDICE_DIR = RAIZ / "indice_gate2"
@@ -56,20 +56,23 @@ def _obtener_rag():
     return _rag
 
 
-def _responder_simulado(pregunta):
-    """La misma cadena con sus componentes simulados: sin clave, red ni indice (Bloque 40)."""
+def _responder_simulado(pregunta, modelo):
+    """La misma cadena con el manual en memoria: sin clave, red ni indice (Bloques 40 y 41)."""
     trace_id = "trace-" + uuid.uuid4().hex[:8]
-    _evento("consulta_recibida", trace_id, pregunta_len=len(pregunta))
+    _evento("consulta_recibida", trace_id, pregunta_len=len(pregunta), modelo=modelo.nombre)
     texto, fuentes = cadena.ejecutar(
-        pregunta, anotar=lambda nombre, **campos: _evento(nombre, trace_id, **campos))
+        pregunta, modelo=modelo,
+        anotar=lambda nombre, **campos: _evento(nombre, trace_id, **campos))
     return {"trace_id": trace_id, "respuesta": texto, "fuentes": fuentes}
 
 
 def responder(pregunta):
     """Devuelve trace_id, los items con su fuente y las fuentes recuperadas."""
-    if config.modelo_pedido() == "simulado":
-        resultado = _responder_simulado(pregunta)
+    modelo = respaldo.elegir_modelo()
+    if modelo.nombre in ("simulado", "respaldo"):
+        resultado = _responder_simulado(pregunta, modelo)
     else:
+        # "real", o "ninguno": sin clave, _obtener_rag lanza ConfiguracionIncompleta
         rag, vectorstore, estado_indice = _obtener_rag()
         resultado = rag.responder(pregunta, vectorstore, estado_indice)
     datos = json.loads(resultado["respuesta"])
