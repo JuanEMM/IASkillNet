@@ -11,6 +11,8 @@ services:
       # secreto: sale del .env de la raiz; vacio, el servicio arranca igual
       GEMINI_API_KEY: ${GEMINI_API_KEY:-}
       ENTORNO: ${ENTORNO:-desarrollo}
+      # real (Chroma y Gemini) o simulado (manual en memoria, sin clave)
+      MODELO: ${MODELO:-real}
     volumes:
       - ./indice_gate2:/app/indice_gate2
     ports:
