@@ -247,6 +247,10 @@ Consultar ingresos y procedimientos.
 Devuelve los datos encontrados en los procedimientos y en los registros de ingreso.
 
 Cada item trae su fuente. Si los documentos no cubren la pregunta, items va vacia.
+Una respuesta vacia no es un si ni un no: ningun documento del modo en uso la responde.
+
+calidad va de 1 a 5, y menor a 4 es parcial o dudoso. En un ingreso es la calidad anotada
+en el registro. Con MODELO=simulado es siempre 5 y no dice si el dato responde la pregunta.
 
 Con MODELO=simulado solo cubre tres temas: quien registra la hora de ingreso, como se validan
 la patente y el RUT, y que hacer si el modelo o la API no responden.

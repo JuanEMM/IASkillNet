@@ -15,7 +15,14 @@ Son dos servicios de Docker Compose: `api` (FastAPI) e `interfaz` (la página we
 
 ## Requisitos
 
-Siempre hace falta Git, para clonar el repositorio. Hay dos formas de usar el proyecto.
+Siempre hace falta Git, para clonar el repositorio:
+
+```
+git clone https://github.com/JuanEMM/IASkillNet
+cd IASkillNet
+```
+
+Hay dos formas de usar el proyecto.
 
 **Con Docker** (completo: la API y la página web):
 
@@ -120,11 +127,12 @@ En las dos formas, http://127.0.0.1:8000/salud debe responder `"estado":"ok"`, c
 **Sin Docker:** No hay web en el puerto 8080. Con la API arrancada, desde otra terminal con el entorno activo:
 
 ```
+python -c "import httpx2; r = httpx2.get('http://127.0.0.1:8000/salud'); print(r.status_code, r.json())"
 python -c "import httpx2; r = httpx2.get('http://127.0.0.1:8000/ingresos/BXKL45'); print(r.status_code, r.json())"
 python -c "import httpx2; r = httpx2.post('http://127.0.0.1:8000/consultas', json={'pregunta': 'Quien registra la hora de ingreso?'}); print(r.status_code, r.text)"
 ```
 
-La primera responde 200 con la hora de ingreso `07:40`. La segunda, con `MODELO=simulado`, responde 200 con la fuente procedimiento_ingreso.md. En PowerShell, `curl` es otra orden: escribe `curl.exe`.
+La primera responde 200 con `'estado': 'ok'`. La segunda, 200 con la hora de ingreso `07:40`. La tercera, con `MODELO=simulado`, responde 200 con la fuente procedimiento_ingreso.md. En PowerShell, `curl` es otra orden: escribe `curl.exe`.
 
 ## Pruebas
 
