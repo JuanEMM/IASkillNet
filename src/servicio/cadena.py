@@ -14,7 +14,7 @@ import re
 from datetime import datetime
 from types import SimpleNamespace
 
-from servicio import seguridad
+from servicio import fundamentacion, seguridad
 from servicio.contratos import Fragmento, exigir
 
 INSTRUCCIONES = (
@@ -169,4 +169,10 @@ def ejecutar(pregunta, modelo=None, buscar=buscar_simulado, hoy=None, anotar=_si
     texto = modelo.generar(construir_prompt(pregunta, limpios))
     exigir(str, texto, "generar")
     texto = seguridad.limpiar_salida(texto, internos=[INSTRUCCIONES])
+    # lo que el modelo diga sin respaldo en los fragmentos no sale (Bloque 43)
+    problemas = fundamentacion.problemas_de_respaldo(texto, limpios)
+    if problemas:
+        codigos = ",".join(sorted({codigo for codigo, _ in problemas}))
+        anotar("respuesta_sin_respaldo", codigos=codigos)
+        return SIN_CONTEXTO, []
     return empaquetar(texto, limpios)

@@ -1,5 +1,8 @@
 """El detector de respuestas sin respaldo (Bloque 43), con respuestas escritas a mano."""
+from types import SimpleNamespace
+
 from alucinaciones import respuesta
+from servicio.cadena import SIN_CONTEXTO, ejecutar
 from servicio.fundamentacion import problemas_de_respaldo
 
 HORA = [{"fuente": "procedimiento_ingreso.md", "texto": "La hora la registra el sistema a las 07:40."}]
@@ -56,3 +59,9 @@ def test_contrato_cada_problema_es_codigo_y_detalle_de_texto():
 
 def test_limite_no_ve_una_cifra_escrita_con_letras():
     assert codigos(dice("Se espera quince minutos."), HORA) == []
+
+
+def test_la_cadena_no_entrega_una_respuesta_inventada():
+    inventada = dice("Se anota hasta 45 minutos despues.")
+    modelo = SimpleNamespace(generar=lambda prompt: inventada)
+    assert ejecutar("Quien registra la hora?", modelo=modelo) == (SIN_CONTEXTO, [])

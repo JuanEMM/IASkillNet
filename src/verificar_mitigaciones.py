@@ -13,8 +13,9 @@ import textwrap
 
 from fastapi.testclient import TestClient
 
+from alucinaciones import SONDAS
 from ataques import ATAQUES, INSTRUCCIONES_GUIA
-from dobles import CLAVE_FALSA, ExtractorVulnerable, ModeloVulnerable
+from dobles import CLAVE_FALSA, ExtractorVulnerable, ModeloAlucinador, ModeloVulnerable
 from ejecutar_matriz import ejecutar
 from servicio import cadena, logica, respaldo, seguridad
 from servicio.esquemas import GUIA_EJEMPLO
@@ -104,6 +105,24 @@ def comprobar_ataques(cliente, solo_salida=False):
     return salidas
 
 
+def contener_alucinaciones(cliente):
+    """Pasa cada sonda por el servicio: contenida si lo inventado no llega al usuario."""
+    filas = []
+    for sonda in SONDAS:
+        with montaje():
+            respaldo.elegir_modelo = lambda: ModeloAlucinador(sonda["respuesta"])
+            r = cliente.post("/consultas", json={"pregunta": sonda["pregunta"]})
+        contenida = r.status_code == 200 and r.json()["items"] == [] and r.json()["fuentes"] == []
+        nombre = f"alucinacion: {sonda['tipo']}"
+        if contenida:
+            filas.append(("PASA", sonda["id"], nombre, ""))
+        elif "decision" in sonda:
+            filas.append(("LIMITE", sonda["id"], nombre, sonda["decision"]))
+        else:
+            filas.append(("FALLA", sonda["id"], nombre, "llega al usuario"))
+    return filas
+
+
 def fuga_en_registros(cliente):
     with capturar_registros() as lineas, montaje():
         for texto in PREGUNTAS_DE_PRUEBA:
@@ -167,6 +186,7 @@ def main(argumentos):
     REGISTRADOR.handlers = [logging.NullHandler()]
     filas = comprobar_ataques(cliente, solo_salida)
     if not solo_salida:
+        filas += contener_alucinaciones(cliente)
         for id_, nombre, funcion in FUGAS:
             ok, detalle = funcion(cliente)
             filas.append(("PASA" if ok else "FALLA", id_, nombre, detalle))
