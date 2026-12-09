@@ -80,11 +80,11 @@ RIESGOS = [
            "Errores uniformes que nombran el campo, no su valor",
            ["fuga:F-03"], "verificada", (1, 3)),
     riesgo("R-09", "La recuperacion simulada por palabras confunde el tema", (3, 2),
-           "Ninguna por ahora: se declara en el README",
+           "Ninguna por ahora: se declara en el README y en docs/limitaciones.md (LIM-01)",
            ["matriz_modelo:MP-13"], "aceptada", (3, 2), limites=["MP-13"],
            nota="Distinguir el tema exige recuperar por significado, como hace el indice real"),
     riesgo("R-10", "El modo simulado y el respaldo no responden sobre ingresos", (3, 3),
-           "Ninguna por ahora: se declara en el README",
+           "Ninguna por ahora: se declara en el README y en docs/limitaciones.md (LIM-02)",
            ["matriz_modelo:MP-03"], "aceptada", (3, 3), limites=["MP-03"],
            nota="La busqueda por patente sigue disponible sin modelo",
            supervision="Al inicio de cada turno el encargado revisa /salud; si dice simulado o "

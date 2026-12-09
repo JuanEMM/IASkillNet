@@ -72,3 +72,13 @@ def test_contrato_cada_fragmento_tiene_fuente_y_texto():
         for fragmento in fragmentos:
             assert set(fragmento) == {"fuente", "texto"}
             assert all(isinstance(v, str) for v in fragmento.values())
+
+
+def test_limitacion_lim_01_no_distingue_el_tema():
+    """Documenta lo que hace hoy: ver docs/limitaciones.md."""
+    assert [f["fuente"] for f in recuperar("A que hora abre el casino?")] == ["procedimiento_ingreso.md"]
+
+
+def test_limitacion_lim_02_no_responde_sobre_ingresos():
+    """Documenta lo que no hace: ver docs/limitaciones.md."""
+    assert recuperar("cuando ingreso el camion BXKL45") == []
