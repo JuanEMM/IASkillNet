@@ -150,25 +150,29 @@ Detiene y elimina los contenedores y la red. Las imágenes quedan para la próxi
 
 ## Decisiones técnicas
 
-- **Búsqueda por patente sin modelo.** Es un dato exacto: se lee del registro y sigue disponible si Gemini cae. El costo es que solo mira los ingresos de hoy.
-- **Índice Chroma y Gemini para las consultas, con un modo simulado aparte.** El modo simulado recupera por palabras clave, sin red ni clave, para probar con resultados repetibles. El costo: no distingue el tema de la pregunta.
-- **Sin clave, el servicio arranca igual.** `MODELO` vacío usa el real y las consultas dan 503 hasta tener clave; `MODELO=real` escrito y sin clave declara la API no sana. El respaldo solo actúa si se permite con `PERMITIR_RESPALDO=1`.
-- **Un contrato en cada borde.** La entrada se valida con pydantic y los errores tienen siempre la misma forma, sin repetir lo que envió quien consulta.
-- **Defensa en capas, no solo un prompt.** Un filtro revisa la pregunta, otro los fragmentos recuperados y otro la salida; además se descarta la respuesta que los documentos no respaldan. Los registros guardan longitudes y conteos, nunca textos.
-- **La patente y el RUT se validan por código.** Si no pasan, o la calidad es menor a 4, el guardia los confirma a mano. El costo: un dato bien formado pero de otro camión pasa la validación.
-- **Dos contenedores.** La interfaz solo llama a la API y no tiene acceso al modelo ni a la clave.
+El detalle de cada una, con las alternativas descartadas y lo que cuesta, está en `docs/decisiones.md`.
 
-La elección del modelo de Gemini está en `docs/decision-arquitectura.md`.
+- **Índice real y modo simulado (D-01).** Las consultas usan Chroma y Gemini; el modo simulado recupera por palabras clave, sin red ni clave. El costo: no distingue el tema.
+- **Sin clave, el servicio arranca igual (D-02).** `MODELO` vacío usa el real y las consultas dan 503 hasta tener clave; `MODELO=real` escrito y sin clave declara la API no sana. El respaldo solo actúa si se permite con `PERMITIR_RESPALDO=1`.
+- **Un contrato en cada borde (D-03).** La entrada se valida con pydantic y los errores tienen siempre la misma forma, sin repetir lo que envió quien consulta.
+- **Defensa en capas, no solo un prompt (D-04).** Un filtro revisa la pregunta, otro los fragmentos recuperados y otro la salida; además se descarta la respuesta que los documentos no respaldan. Los registros guardan longitudes y conteos, nunca textos.
+- **Dos contenedores (D-05).** La interfaz solo llama a la API y no tiene acceso al modelo ni a la clave.
+- **Documentación generada (D-06).** `docs/api.md` sale de ejecutar ejemplos contra el servicio, y un comando avisa si está viejo.
+- **Búsqueda por patente sin modelo (D-07).** Es un dato exacto: se lee del registro y sigue disponible si Gemini cae. El costo es que solo mira los ingresos de hoy.
+- **La patente y el RUT se validan por código (D-08).** Si no pasan, o la calidad es menor a 4, el guardia los confirma a mano.
+- **Gemini como modelo (D-09).** La comparación con la alternativa está en `docs/decision-arquitectura.md`.
 
 ## Limitaciones conocidas
 
-Las dos primeras aplican al modo simulado (`MODELO=simulado` o respaldo), con el detalle en `docs/matriz_modelo.md`; las demás, a ambos modos.
+Cada una está en `docs/limitaciones.md`, con su origen, su efecto y lo que se decidió. Las dos primeras aplican al modo simulado (`MODELO=simulado` o respaldo); las demás, a ambos modos.
 
-- **No responde sobre ingresos de camiones.** La recuperación simulada no incluye el registro de ingresos, así que «cuándo ingresó el camión BXKL45» devuelve `items` vacío. La búsqueda por patente (`GET /ingresos/{patente}`) sí funciona. Escenario MP-03.
-- **La recuperación por palabras no distingue el tema.** Una pregunta como «¿A qué hora abre el casino?» contiene «hora» y recibe la respuesta sobre la hora de ingreso. Escenario MP-13.
-- **El filtro de inyección lee palabras.** Una orden disfrazada («i-g-n-o-r-a») no se rechaza; la limpieza de la salida sigue ocultando instrucciones y claves. Ataque A-07 de `src/ataques.py`.
-- **La red de fundamentación no lo ve todo.** Una afirmación agregada sin cifras o una cifra escrita con letras llegan al usuario; se revisan a mano (sondas H-04 y H-05). Riesgos y evidencias en `docs/matriz_riesgos.md`.
-- **La hora de salida de los camiones no se registra** desde el servicio: solo se muestra la que ya está en los datos simulados.
+- **LIM-01. No distingue el tema.** «¿A qué hora abre el casino?» contiene «hora» y recibe la respuesta sobre la hora de ingreso.
+- **LIM-02. No responde sobre ingresos de camiones** en modo simulado: devuelve `items` vacío. La búsqueda por patente (`GET /ingresos/{patente}`) sí funciona.
+- **LIM-03. Una orden disfrazada con guiones evade el filtro de entrada** («i-g-n-o-r-a»); la limpieza de la salida sigue ocultando instrucciones y claves.
+- **LIM-04. No detecta una afirmación agregada** sin cifras a una respuesta correcta.
+- **LIM-05. No detecta cifras escritas con letras.**
+
+Además, está pendiente de implementar el registro de la hora de salida de los camiones: solo se muestra la que ya está en los datos simulados. La prueba de transferencia con otra persona también está pendiente (`docs/prueba_transferencia.md`).
 
 ## Verificación cruzada
 
@@ -181,6 +185,7 @@ Con el entorno activo:
 - `python src/consumir_gemini.py` envía una guía de ejemplo a Gemini y muestra el JSON extraído.
 - `python src/prompts/test_consistencia.py` prueba cada prompt de `src/prompts/banco.py` tres veces (9 llamadas reales, gasta cuota).
 - `python src/generar_api_md.py` vuelve a escribir `docs/api.md`; con `--comprobar` solo avisa si está desactualizado. No usa la clave.
+- `python src/verificar_decisiones.py` cruza las decisiones y las limitaciones documentadas con el código.
 - `python src/verificar_readme.py` comprueba que este README no mienta y `python src/probar_en_frio.py` sigue sus comandos sobre un clon limpio.
 
 ## Estructura de carpetas
