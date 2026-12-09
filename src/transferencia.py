@@ -1,16 +1,16 @@
-"""Registro de la prueba de transferencia con un companero (Bloque 45).
+"""Registro de la prueba de transferencia (Bloque 45).
 
 Una persona que no conoce el proyecto lo pone en marcha usando solo el README y docs/api.md,
 mientras quien lo hizo la observa sin ayudarla. Aqui se anota lo que paso, no lo que se quiso
 decir.
 
-PENDIENTE: todavia no se ha hecho ninguna sesion. PASADAS y OBSERVACIONES se llenan solo con
-lo que haga esa persona, nunca con datos de ejemplo.
+LO QUE HAY AHORA ES UNA SIMULACION (SIMULADA = True): cada pasada la hizo un subagente de IA
+sin el contexto del proyecto, no una persona. La sesion con un companero sigue pendiente.
 
-Despues de la sesion:
-    1. escribir el LECTOR, la pasada y las observaciones aqui;
-    2. python src/registrar_transferencia.py --escribir
-    3. python src/verificar_transferencia.py
+Cuando se haga con una persona: SIMULADA = False, se reemplazan LECTOR, NOTAS, PASADAS y
+OBSERVACIONES por lo que ella haga, y despues:
+    python src/registrar_transferencia.py --escribir
+    python src/verificar_transferencia.py
 
 Una pasada:
     {"numero": 1, "minutos": 0, "preguntas_al_autor": 0, "llego_a_respuesta": True}
@@ -20,7 +20,17 @@ Una observacion (las de producto llevan "ref": "LIM-nn" en vez de "verificacion"
      "estado": "resuelta"}
 """
 
-LECTOR = "pendiente"
+SIMULADA = True
+LECTOR = "SIMULADO: subagente de IA sin el contexto del proyecto (no es una persona)"
+NOTAS = (
+    "Cada pasada la hizo un subagente de IA nuevo, con la instruccion de leer solo README.md y "
+    "docs/api.md y sin usar Docker. Es una instruccion, no un bloqueo.",
+    "No fue del todo a ciegas: al arrancar, el entorno le adjunto el estado de git, titulos de "
+    "commits y notas de memoria del repositorio. Declaro no haberlos usado.",
+    "Los minutos son de un modelo ejecutando comandos, no de una persona leyendo.",
+    "La causa de T-07 la cambio quien observa: el subagente propuso expectativa, pero docs/api.md "
+    "decia algo que no se cumple en modo simulado.",
+)
 META = {"minutos": 30, "preguntas": 0}
 CAUSAS = ("documentacion", "entorno", "expectativa", "producto")
 ESTADOS = ("resuelta", "declarada")
@@ -42,5 +52,49 @@ REGLAS = (
     "Se anota lo que ocurre, no lo que quiso decir el documento.",
 )
 
-PASADAS = []
-OBSERVACIONES = []
+PASADAS = [
+    {"numero": 1, "minutos": 1.5, "preguntas_al_autor": 1, "llego_a_respuesta": True},
+]
+
+
+def _arreglada(id_, momento, que_paso, arreglo, verificacion, pregunto=False):
+    return {"id": id_, "pasada": 1, "momento": momento, "que_paso": que_paso, "pregunto": pregunto,
+            "causa": "documentacion", "arreglo": arreglo, "verificacion": verificacion,
+            "estado": "resuelta"}
+
+
+OBSERVACIONES = [
+    _arreglada("T-01", "leer los requisitos",
+               "Docker figuraba como requisito y Python como opcional: dudo si se podia usar sin Docker.",
+               "Requisitos separados: con Docker y sin Docker.",
+               ("README.md", "**Sin Docker necesitas**")),
+    _arreglada("T-02", "configurar .env",
+               "El README decia escribir la linea MODELO=simulado, pero la plantilla ya trae MODELO= "
+               "y hubo que adivinar si editarla o agregar otra.",
+               "El README dice que linea cambiar.",
+               ("README.md", "cambia la línea `MODELO=` por `MODELO=simulado`")),
+    _arreglada("T-03", "comprobar que funciona",
+               "Sin Docker solo servia el paso de /salud. Y el paso 4 prometia configuracion_incompleta "
+               "sin clave, aunque con MODELO=simulado sale items vacio (lo vio al leer).",
+               "Comprobacion separada con y sin Docker, y corregido lo que se obtiene en cada modo.",
+               ("README.md", "No hay web en el puerto 8080")),
+    _arreglada("T-04", "consultar el ingreso",
+               "docs/api.md muestra null y true, y su comando de PowerShell imprime None y True.",
+               "La referencia explica la diferencia.",
+               ("docs/api.md", "`None`, `True` y `False`")),
+    {"id": "T-05", "pasada": 1, "momento": "provocar un error",
+     "que_paso": "Una patente con guiones dio 422 con una expresion regular en ingles; solo se "
+                 "entiende leyendo docs/api.md.",
+     "pregunto": False, "causa": "producto", "arreglo": "Se declara como limitacion.",
+     "ref": "LIM-06", "estado": "declarada"},
+    _arreglada("T-06", "hacer preguntas",
+               "Pregunto que hacer si un camion llega sin guia de despacho y recibio items vacio. "
+               "No sabia que temas cubren los procedimientos.",
+               "La referencia dice los tres temas que cubre el modo simulado.",
+               ("docs/api.md", "solo cubre tres temas"), pregunto=True),
+    _arreglada("T-07", "hacer preguntas",
+               "Pregunto si CPRT72 seguia en planta y recibio items vacio, aunque /ingresos/CPRT72 dice "
+               "en_planta true. docs/api.md decia que /consultas busca en los registros de ingreso.",
+               "La referencia dice que en modo simulado no busca en los ingresos (LIM-02).",
+               ("docs/api.md", "no busca en los registros de ingreso")),
+]

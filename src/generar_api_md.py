@@ -227,6 +227,8 @@ def documento():
         f"Direccion base: {BASE}", "",
         "Salvo que un ejemplo diga otra cosa, se obtiene sin clave y con `MODELO=simulado`. "
         "Los valores entre `<` y `>` cambian en cada peticion.", "",
+        "La linea de Python imprime un diccionario de Python: se lee `None`, `True` y `False` "
+        "donde el JSON dice `null`, `true` y `false`.", "",
     ]
     with sin_clientes_reales():
         cliente = TestClient(app, raise_server_exceptions=False)

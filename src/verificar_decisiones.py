@@ -160,7 +160,8 @@ def transferencia_registrada(filas):
             malos.append(f"{o['ref']} no cita {o['id']}")
     if malos:
         return False, "; ".join(malos)
-    return True, "lo que hallo la prueba esta en limitaciones.md"
+    origen = "la prueba SIMULADA" if transferencia.SIMULADA else "la prueba"
+    return True, f"lo que hallo {origen} esta en limitaciones.md"
 
 
 def main():

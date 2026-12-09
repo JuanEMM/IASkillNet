@@ -16,7 +16,8 @@ REGISTRO = Path(__file__).resolve().parents[1] / "docs" / "prueba_transferencia.
 
 
 def huella():
-    datos = {"lector": t.LECTOR, "pasadas": t.PASADAS, "observaciones": t.OBSERVACIONES}
+    datos = {"simulada": t.SIMULADA, "lector": t.LECTOR, "pasadas": t.PASADAS,
+             "observaciones": t.OBSERVACIONES}
     texto = json.dumps(datos, sort_keys=True, ensure_ascii=True)
     return hashlib.sha256(texto.encode("utf-8")).hexdigest()[:12]
 
@@ -42,9 +43,7 @@ def resumen():
 
 
 def guia_de_la_sesion():
-    lineas = ["**Estado: PENDIENTE.** Todavia no se ha hecho la sesion con otra persona, "
-              "asi que no hay resultados que mostrar.", "",
-              "## Como hacer la sesion", "",
+    lineas = ["## Como hacer la sesion con una persona", "",
               "Antes: `git push`, `python src/generar_api_md.py --comprobar` y "
               "`python src/probar_en_frio.py` deben terminar bien.", ""]
     lineas += [f"- {regla}" for regla in t.REGLAS]
@@ -52,6 +51,17 @@ def guia_de_la_sesion():
     lineas += [f"| {n} | {tarea} | {fin} |" for n, (tarea, fin) in enumerate(t.TAREAS, 1)]
     return lineas + ["", "Despues se anota en `src/transferencia.py` y se vuelve a generar "
                          "este registro."]
+
+
+def aviso():
+    """Lo primero que debe leer quien abra el registro: de donde salen los datos."""
+    if not t.PASADAS:
+        return ["**Estado: PENDIENTE.** Todavia no se ha hecho la sesion con otra persona, "
+                "asi que no hay resultados que mostrar.", ""]
+    if not t.SIMULADA:
+        return []
+    return ["**SIMULACION.** La hizo un subagente de IA, no una persona. La sesion con un "
+            "companero sigue pendiente.", "", *[f"- {nota}" for nota in t.NOTAS], ""]
 
 
 def tablas():
@@ -78,7 +88,11 @@ def escribir_registro():
         f"Meta: llegar a la primera respuesta en {t.META['minutos']} minutos o menos y sin preguntas.",
         f"Huella del registro: {huella()}", "",
     ]
-    lineas += tablas() if t.PASADAS else guia_de_la_sesion()
+    lineas += aviso()
+    if t.PASADAS:
+        lineas += tablas() + [""]
+    if t.SIMULADA or not t.PASADAS:
+        lineas += guia_de_la_sesion()
     REGISTRO.parent.mkdir(exist_ok=True)
     REGISTRO.write_text("\n".join(lineas) + "\n", encoding="utf-8")
 

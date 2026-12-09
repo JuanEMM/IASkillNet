@@ -38,7 +38,7 @@ Cada decisión dice qué se decidió, por qué, qué se descartó y qué cuesta.
 - **Alternativas descartadas:** Validar solo en la ruta: un componente defectuoso pasaría datos
   malos al siguiente. Mensajes libres: cada ruta fallaría distinto.
 - **Costo:** Más código en cada paso, y mensajes de pydantic en inglés, como en el ejemplo E-05
-  de docs/api.md.
+  de docs/api.md: LIM-06.
 
 ## D-04 Defensa en capas, no solo un prompt
 

@@ -62,3 +62,15 @@ def test_el_registro_sin_sesion_se_declara_pendiente(tmp_path, monkeypatch):
     texto = (tmp_path / "prueba.md").read_text(encoding="utf-8")
     assert "PENDIENTE" in texto
     assert "## Pasadas" not in texto
+
+
+def test_una_sesion_simulada_se_rotula(tmp_path, monkeypatch, capsys):
+    con_datos(monkeypatch, [PASADA], [OBSERVACION])
+    monkeypatch.setattr(t, "SIMULADA", True)
+    monkeypatch.setattr(reg, "REGISTRO", tmp_path / "prueba.md")
+    reg.escribir_registro()
+    assert "**SIMULACION.**" in (tmp_path / "prueba.md").read_text(encoding="utf-8")
+    v.main()
+    salida = capsys.readouterr().out
+    assert "SIMULACION" in salida
+    assert "(datos simulados)" in salida

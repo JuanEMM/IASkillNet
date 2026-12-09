@@ -15,11 +15,19 @@ Son dos servicios de Docker Compose: `api` (FastAPI) e `interfaz` (la página we
 
 ## Requisitos
 
-- Git, para clonar el repositorio.
+Siempre hace falta Git, para clonar el repositorio. Hay dos formas de usar el proyecto.
+
+**Con Docker** (completo: la API y la página web):
+
 - Docker con Compose, en ejecución (en Windows y macOS, Docker Desktop abierto). Comprueba con `docker compose version`.
 - Los puertos 8000 y 8080 libres en tu equipo. `docker ps --filter publish=8000` muestra si lo usa otro contenedor; `netstat -ano | findstr :8000` (Windows) o `lsof -i :8000` (macOS y Linux), si lo usa otro programa.
 - Conexión a internet, para construir las imágenes y para llamar a Gemini.
-- Opcional, para desarrollar sin Docker y para los verificadores: Python 3.13, la versión de la imagen. Con Python 3.15 la instalación falla (`onnxruntime==1.31.1` no se distribuye para esa versión). Comprueba con `py -0` (Windows) o `python3.13 --version` (macOS y Linux).
+
+**Sin Docker necesitas** (solo la API, sin página web):
+
+- Python 3.13, la versión de la imagen. Con Python 3.15 la instalación falla (`onnxruntime==1.31.1` no se distribuye para esa versión). Comprueba con `py -0` (Windows) o `python3.13 --version` (macOS y Linux).
+- El puerto 8000 libre.
+- Conexión a internet, para instalar las librerías.
 
 Todos los comandos se ejecutan desde la raíz del repositorio.
 
@@ -65,7 +73,7 @@ Instala siempre `requirements-dev.txt`: incluye `requirements.txt` (lo único qu
 | `PERMITIR_RESPALDO` | Configuración, opcional | `0` (por omisión). `1` permite que un respaldo simulado atienda las consultas si falta la clave; `/salud` lo muestra. Ver `docs/respaldos.md`. |
 | `OPENROUTER_API_KEY` | Secreto, opcional | El servicio no la usa y Compose no la entrega a los contenedores. Déjala vacía. |
 
-**Para probar las consultas sin clave,** escribe en `.env` la línea `MODELO=simulado`. Las extracciones de guías necesitan la clave siempre.
+**Para probar las consultas sin clave,** en `.env` cambia la línea `MODELO=` por `MODELO=simulado`. Las extracciones de guías necesitan la clave siempre.
 
 El archivo `.env` no se sube a git ni entra en las imágenes. La dirección con que la interfaz llega a la API (`API_URL`) ya está en `compose.yaml` y no hay que cambiarla.
 
@@ -92,11 +100,14 @@ Lee el `.env` de la raíz. Sin clave, pon en él `MODELO=simulado` para que las 
 
 ## Cómo comprobar que funciona
 
+En las dos formas, http://127.0.0.1:8000/salud debe responder `"estado":"ok"`, con `"modelo":"configurado"` si definiste la clave o `"modelo":"sin clave"` si no. `modelo_activo` dice quién atiende las consultas: `real`, `simulado`, `respaldo` o `ninguno`. Con `ninguno` el servicio está en marcha, pero las consultas responderán 503.
+
+**Con Docker:**
+
 1. `docker compose ps` debe mostrar `api` e `interfaz` con estado `healthy` (puede tardar unos segundos).
-2. http://127.0.0.1:8000/salud debe responder `"estado":"ok"`, con `"modelo":"configurado"` si definiste la clave o `"modelo":"sin clave"` si no. `modelo_activo` dice quién atiende las consultas: `real`, `simulado`, `respaldo` o `ninguno`. Con `ninguno` el servicio está en marcha, pero las consultas responderán 503.
-3. En http://127.0.0.1:8080, escribe `BXKL45` en "Ingreso de hoy por patente" y pulsa Buscar: debe aparecer `"hora_ingreso": "07:40"` y `"fuente": "ingreso-0007"`. Funciona sin clave.
-4. En el mismo lugar, pregunta `cuando ingreso el camion BXKL45` y pulsa Preguntar. Con clave, aparece un item con la fuente `ingreso-0007`; sin clave, el error `configuracion_incompleta`.
-5. Opcional, con el entorno de Python activo:
+2. En http://127.0.0.1:8080, escribe `BXKL45` en "Ingreso de hoy por patente" y pulsa Buscar: debe aparecer `"hora_ingreso": "07:40"` y `"fuente": "ingreso-0007"`. Funciona sin clave.
+3. En el mismo lugar, pregunta `cuando ingreso el camion BXKL45` y pulsa Preguntar. Con clave, aparece un item con la fuente `ingreso-0007`. Sin clave, el error `configuracion_incompleta`; si además pusiste `MODELO=simulado`, `items` vacío (LIM-02).
+4. Opcional, con el entorno de Python activo:
 
 | Comando | Resultado esperado |
 |---|---|
@@ -106,13 +117,14 @@ Lee el `.env` de la raíz. Sin clave, pon en él `MODELO=simulado` para que las 
 | `python src/buscar_secretos.py servicio-porteria:0.4` | 5 de 5 comprobaciones. |
 | `python src/verificar_entrega.py` | 7 de 7 comprobaciones, cuando la verificación cruzada ya está registrada. |
 
-Para consultar desde la terminal sin pelear con las comillas de PowerShell, con el entorno activo:
+**Sin Docker:** No hay web en el puerto 8080. Con la API arrancada, desde otra terminal con el entorno activo:
 
 ```
+python -c "import httpx2; r = httpx2.get('http://127.0.0.1:8000/ingresos/BXKL45'); print(r.status_code, r.json())"
 python -c "import httpx2; r = httpx2.post('http://127.0.0.1:8000/consultas', json={'pregunta': 'Quien registra la hora de ingreso?'}); print(r.status_code, r.text)"
 ```
 
-Con `MODELO=simulado` la respuesta es 200 y trae la fuente procedimiento_ingreso.md. En PowerShell, `curl` es otra orden: escribe `curl.exe`.
+La primera responde 200 con la hora de ingreso `07:40`. La segunda, con `MODELO=simulado`, responde 200 con la fuente procedimiento_ingreso.md. En PowerShell, `curl` es otra orden: escribe `curl.exe`.
 
 ## Pruebas
 
@@ -164,15 +176,16 @@ El detalle de cada una, con las alternativas descartadas y lo que cuesta, está 
 
 ## Limitaciones conocidas
 
-Cada una está en `docs/limitaciones.md`, con su origen, su efecto y lo que se decidió. Las dos primeras aplican al modo simulado (`MODELO=simulado` o respaldo); las demás, a ambos modos.
+Cada una está en `docs/limitaciones.md`, con su origen, su efecto y lo que se decidió. LIM-01 y LIM-02 aplican al modo simulado (`MODELO=simulado` o respaldo); las demás, a ambos modos.
 
 - **LIM-01. No distingue el tema.** «¿A qué hora abre el casino?» contiene «hora» y recibe la respuesta sobre la hora de ingreso.
 - **LIM-02. No responde sobre ingresos de camiones** en modo simulado: devuelve `items` vacío. La búsqueda por patente (`GET /ingresos/{patente}`) sí funciona.
 - **LIM-03. Una orden disfrazada con guiones evade el filtro de entrada** («i-g-n-o-r-a»); la limpieza de la salida sigue ocultando instrucciones y claves.
 - **LIM-04. No detecta una afirmación agregada** sin cifras a una respuesta correcta.
 - **LIM-05. No detecta cifras escritas con letras.**
+- **LIM-06. Los errores de validación salen en inglés** y, en la patente, como una expresión regular. El campo que falla sí se nombra.
 
-Además, está pendiente de implementar el registro de la hora de salida de los camiones: solo se muestra la que ya está en los datos simulados. La prueba de transferencia con otra persona también está pendiente (`docs/prueba_transferencia.md`).
+Además, está pendiente de implementar el registro de la hora de salida de los camiones: solo se muestra la que ya está en los datos simulados. La prueba de transferencia con otra persona sigue pendiente: lo registrado en `docs/prueba_transferencia.md` es una simulación con un subagente de IA.
 
 ## Verificación cruzada
 
