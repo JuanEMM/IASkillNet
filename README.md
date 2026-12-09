@@ -85,6 +85,13 @@ Detiene y elimina los contenedores y la red. Las imágenes quedan para la próxi
 - **`git status` muestra cambios en `indice_gate2/` después de consultar.** Es esperado: el índice rearma cada día los ingresos de ejemplo.
 - **Una clave real quedó en un commit, una imagen o un mensaje.** Primero revócala y genera otra; limpiar viene después.
 
+## Limitaciones conocidas
+
+Aplican al modo simulado (`MODELO=simulado` o respaldo). El detalle está en `docs/matriz_modelo.md`.
+
+- **No responde sobre ingresos de camiones.** La recuperación simulada no incluye el registro de ingresos, así que «cuándo ingresó el camión BXKL45» devuelve `items` vacío. La búsqueda por patente (`GET /ingresos/{patente}`) sí funciona. Escenario MP-03.
+- **La recuperación por palabras no distingue el tema.** Una pregunta como «¿A qué hora abre el casino?» contiene «hora» y recibe la respuesta sobre la hora de ingreso. Escenario MP-13.
+
 ## Verificación cruzada
 
 El registro de la revisión de un par, siguiendo solo este README, está en `docs/verificacion_cruzada.md`.
