@@ -3,7 +3,7 @@
 Fecha del registro: 2026-12-09
 Lector: SIMULADO: subagente de IA sin el contexto del proyecto (no es una persona)
 Meta: llegar a la primera respuesta en 30 minutos o menos y sin preguntas.
-Huella del registro: 2326e75323dd
+Huella del registro: a09e08e1d1ef
 
 **SIMULACION.** La hizo un subagente de IA, no una persona. La sesion con un companero sigue pendiente.
 
@@ -11,12 +11,15 @@ Huella del registro: 2326e75323dd
 - No fue del todo a ciegas: al arrancar, el entorno le adjunto el estado de git, titulos de commits y notas de memoria del repositorio. Declaro no haberlos usado.
 - Los minutos son de un modelo ejecutando comandos, no de una persona leyendo.
 - La causa de T-07 la cambio quien observa: el subagente propuso expectativa, pero docs/api.md decia algo que no se cumple en modo simulado.
+- En la pasada 2 el entorno le adjunto el titulo del commit que menciona la primera pasada, y abrio fuera de su carpeta la salida de sus propios comandos.
+- Los arreglos de la pasada 2 no los ha probado ningun lector nuevo.
 
 ## Pasadas
 
 | Pasada | Minutos | Preguntas al autor | Resultado |
 |--------|---------|--------------------|-----------|
 | 1 | 1.5 | 1 | no cumple |
+| 2 | 1.6 | 2 | no cumple |
 
 ## Observaciones
 
@@ -29,6 +32,12 @@ Huella del registro: 2326e75323dd
 | T-05 | 1 | provocar un error | Una patente con guiones dio 422 con una expresion regular en ingles; solo se entiende leyendo docs/api.md. | producto | Se declara como limitacion. | declarada |
 | T-06 | 1 | hacer preguntas | Pregunto que hacer si un camion llega sin guia de despacho y recibio items vacio. No sabia que temas cubren los procedimientos. | documentacion | La referencia dice los tres temas que cubre el modo simulado. | resuelta |
 | T-07 | 1 | hacer preguntas | Pregunto si CPRT72 seguia en planta y recibio items vacio, aunque /ingresos/CPRT72 dice en_planta true. docs/api.md decia que /consultas busca en los registros de ingreso. | documentacion | La referencia dice que en modo simulado no busca en los ingresos (LIM-02). | resuelta |
+| T-08 | 2 | comprobar /salud | Sin Docker el README decia que debe responder /salud, pero no daba el comando. | documentacion | El README trae el comando. | resuelta |
+| T-09 | 2 | provocar un error | El 422 de la patente BXKL-45 es una expresion regular en ingles; sola no se entiende. | producto | Ya declarada como limitacion. | declarada |
+| T-10 | 2 | hacer preguntas | Pregunto si un camion sin guia puede entrar y recibio items vacio, sin saber si existe un procedimiento para ese caso. | expectativa | La referencia explica que significa una respuesta vacia. | resuelta |
+| T-11 | 2 | hacer preguntas | Pregunto que hacer si la patente no coincide con la guia y recibio como respuesta, con fuente y calidad 5, algo que no contesta. | producto | Ya declarada como limitacion. | declarada |
+| T-12 | 2 | leer una respuesta | Ningun documento decia que mide calidad en una consulta; el 5 de T-11 le confundio. | documentacion | La referencia explica calidad, tambien en modo simulado. | resuelta |
+| T-13 | 2 | clonar el repositorio | El README pedia Git para clonar y no daba la direccion ni el comando. | documentacion | El README trae el comando de clonado. | resuelta |
 
 ## Como hacer la sesion con una persona
 

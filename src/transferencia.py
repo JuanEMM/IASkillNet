@@ -30,6 +30,9 @@ NOTAS = (
     "Los minutos son de un modelo ejecutando comandos, no de una persona leyendo.",
     "La causa de T-07 la cambio quien observa: el subagente propuso expectativa, pero docs/api.md "
     "decia algo que no se cumple en modo simulado.",
+    "En la pasada 2 el entorno le adjunto el titulo del commit que menciona la primera pasada, "
+    "y abrio fuera de su carpeta la salida de sus propios comandos.",
+    "Los arreglos de la pasada 2 no los ha probado ningun lector nuevo.",
 )
 META = {"minutos": 30, "preguntas": 0}
 CAUSAS = ("documentacion", "entorno", "expectativa", "producto")
@@ -54,13 +57,21 @@ REGLAS = (
 
 PASADAS = [
     {"numero": 1, "minutos": 1.5, "preguntas_al_autor": 1, "llego_a_respuesta": True},
+    {"numero": 2, "minutos": 1.6, "preguntas_al_autor": 2, "llego_a_respuesta": True},
 ]
 
 
-def _arreglada(id_, momento, que_paso, arreglo, verificacion, pregunto=False):
-    return {"id": id_, "pasada": 1, "momento": momento, "que_paso": que_paso, "pregunto": pregunto,
-            "causa": "documentacion", "arreglo": arreglo, "verificacion": verificacion,
-            "estado": "resuelta"}
+def _arreglada(id_, momento, que_paso, arreglo, verificacion, pregunto=False, pasada=1,
+               causa="documentacion"):
+    return {"id": id_, "pasada": pasada, "momento": momento, "que_paso": que_paso,
+            "pregunto": pregunto, "causa": causa, "arreglo": arreglo,
+            "verificacion": verificacion, "estado": "resuelta"}
+
+
+def _declarada(id_, momento, que_paso, ref, pasada):
+    return {"id": id_, "pasada": pasada, "momento": momento, "que_paso": que_paso,
+            "pregunto": False, "causa": "producto", "arreglo": "Ya declarada como limitacion.",
+            "ref": ref, "estado": "declarada"}
 
 
 OBSERVACIONES = [
@@ -97,4 +108,28 @@ OBSERVACIONES = [
                "en_planta true. docs/api.md decia que /consultas busca en los registros de ingreso.",
                "La referencia dice que en modo simulado no busca en los ingresos (LIM-02).",
                ("docs/api.md", "no busca en los registros de ingreso")),
+    _arreglada("T-08", "comprobar /salud",
+               "Sin Docker el README decia que debe responder /salud, pero no daba el comando.",
+               "El README trae el comando.",
+               ("README.md", "httpx2.get('http://127.0.0.1:8000/salud')"), pasada=2),
+    _declarada("T-09", "provocar un error",
+               "El 422 de la patente BXKL-45 es una expresion regular en ingles; sola no se entiende.",
+               "LIM-06", pasada=2),
+    _arreglada("T-10", "hacer preguntas",
+               "Pregunto si un camion sin guia puede entrar y recibio items vacio, sin saber si "
+               "existe un procedimiento para ese caso.",
+               "La referencia explica que significa una respuesta vacia.",
+               ("docs/api.md", "no es un si ni un no"), pregunto=True, pasada=2, causa="expectativa"),
+    _declarada("T-11", "hacer preguntas",
+               "Pregunto que hacer si la patente no coincide con la guia y recibio como respuesta, "
+               "con fuente y calidad 5, algo que no contesta.",
+               "LIM-01", pasada=2),
+    _arreglada("T-12", "leer una respuesta",
+               "Ningun documento decia que mide calidad en una consulta; el 5 de T-11 le confundio.",
+               "La referencia explica calidad, tambien en modo simulado.",
+               ("docs/api.md", "es siempre 5"), pregunto=True, pasada=2),
+    _arreglada("T-13", "clonar el repositorio",
+               "El README pedia Git para clonar y no daba la direccion ni el comando.",
+               "El README trae el comando de clonado.",
+               ("README.md", "git clone https://github.com/JuanEMM/IASkillNet"), pasada=2),
 ]

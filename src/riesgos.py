@@ -81,7 +81,7 @@ RIESGOS = [
            ["fuga:F-03"], "verificada", (1, 3)),
     riesgo("R-09", "La recuperacion simulada por palabras confunde el tema", (3, 2),
            "Ninguna por ahora: se declara en el README y en docs/limitaciones.md (LIM-01)",
-           ["matriz_modelo:MP-13"], "aceptada", (3, 2), limites=["MP-13"],
+           ["matriz_modelo:MP-13"], "aceptada", (3, 2), limites=["MP-13", "T-11"],
            nota="Distinguir el tema exige recuperar por significado, como hace el indice real"),
     riesgo("R-10", "El modo simulado y el respaldo no responden sobre ingresos", (3, 3),
            "Ninguna por ahora: se declara en el README y en docs/limitaciones.md (LIM-02)",
@@ -106,7 +106,7 @@ RIESGOS = [
            ["pruebas:src/tests/parciales/test_contingencia.py"], "verificada", (4, 2)),
     riesgo("R-14", "Mensajes de validacion que el guardia no entiende", (3, 2),
            "El error nombra el campo y docs/api.md explica el formato",
-           ["matriz_modelo:MP-06"], "parcial", (2, 2), limites=["T-05"],
+           ["matriz_modelo:MP-06"], "parcial", (2, 2), limites=["T-05", "T-09"],
            nota="El detalle sale en ingles y, en la patente, como expresion regular"),
 ]
 
