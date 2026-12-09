@@ -2,7 +2,16 @@
 
 Servicio para la portería de una planta que recibe camiones de transporte: extrae los datos de las guías de transporte, responde consultas sobre ingresos y procedimientos citando la fuente de cada dato, y busca el ingreso de hoy de un camión por su patente. Incluye una interfaz web mínima para probarlo. Los datos son simulados.
 
-Son dos servicios de Docker Compose: `api` (FastAPI) e `interfaz` (la página de prueba, que llama a la API).
+La API tiene cuatro operaciones, todas documentadas en http://127.0.0.1:8000/docs cuando está arriba:
+
+- `GET /salud`: dice si el servicio está listo y qué modelo atiende.
+- `POST /consultas`: recibe `{"pregunta": "..."}` (de 3 a 500 caracteres) y devuelve los datos encontrados, cada uno con su fuente.
+- `POST /extracciones`: recibe `{"texto": "..."}` con el texto de una guía (de 20 a 2000 caracteres) y devuelve sus datos.
+- `GET /ingresos/{patente}`: el ingreso de hoy de un camión. La patente son cuatro letras y dos dígitos (BXKL45) o dos letras y cuatro dígitos (AB1234).
+
+Los cuerpos van en JSON, con la cabecera `Content-Type: application/json`.
+
+Son dos servicios de Docker Compose: `api` (FastAPI) e `interfaz` (la página web de prueba, en `src/interfaz/`, que llama a la API).
 
 ## Requisitos
 
@@ -10,9 +19,31 @@ Son dos servicios de Docker Compose: `api` (FastAPI) e `interfaz` (la página de
 - Docker con Compose, en ejecución (en Windows y macOS, Docker Desktop abierto). Comprueba con `docker compose version`.
 - Los puertos 8000 y 8080 libres en tu equipo. `docker ps --filter publish=8000` muestra si lo usa otro contenedor; `netstat -ano | findstr :8000` (Windows) o `lsof -i :8000` (macOS y Linux), si lo usa otro programa.
 - Conexión a internet, para construir las imágenes y para llamar a Gemini.
-- Opcional, solo para los verificadores: Python 3.13 y las librerías de `requirements-dev.txt` (ver "Desarrollo sin Docker").
+- Opcional, para desarrollar sin Docker y para los verificadores: Python 3.13, la versión de la imagen. Con Python 3.15 la instalación falla (`onnxruntime==1.31.1` no se distribuye para esa versión). Comprueba con `py -0` (Windows) o `python3.13 --version` (macOS y Linux).
 
 Todos los comandos se ejecutan desde la raíz del repositorio.
+
+## Instalación para desarrollo
+
+Solo hace falta para ejecutar las pruebas, los verificadores o la API sin Docker.
+
+Windows (PowerShell):
+
+```
+py -3.13 -m venv venv
+venv\Scripts\Activate.ps1
+python -m pip install -r requirements-dev.txt
+```
+
+macOS y Linux:
+
+```
+python3.13 -m venv venv
+source venv/bin/activate
+python -m pip install -r requirements-dev.txt
+```
+
+Instala siempre `requirements-dev.txt`: incluye `requirements.txt` (lo único que entra en la imagen) y suma pytest y las librerías de los demás scripts. Si PowerShell no deja ejecutar scripts, escribe `Set-ExecutionPolicy -Scope Process -ExecutionPolicy RemoteSigned` y vuelve a activar. En cmd se activa con `venv\Scripts\activate.bat`.
 
 ## Configuración
 
@@ -34,6 +65,8 @@ Todos los comandos se ejecutan desde la raíz del repositorio.
 | `PERMITIR_RESPALDO` | Configuración, opcional | `0` (por omisión). `1` permite que un respaldo simulado atienda las consultas si falta la clave; `/salud` lo muestra. Ver `docs/respaldos.md`. |
 | `OPENROUTER_API_KEY` | Secreto, opcional | El servicio no la usa y Compose no la entrega a los contenedores. Déjala vacía. |
 
+**Para probar las consultas sin clave,** escribe en `.env` la línea `MODELO=simulado`. Las extracciones de guías necesitan la clave siempre.
+
 El archivo `.env` no se sube a git ni entra en las imágenes. La dirección con que la interfaz llega a la API (`API_URL`) ya está en `compose.yaml` y no hay que cambiarla.
 
 Para revisar la composición usa siempre `docker compose config --quiet`, que no imprime nada si está bien. Sin `--quiet`, ese comando muestra la clave en la pantalla.
@@ -49,10 +82,18 @@ La primera construcción tarda unos minutos. La interfaz arranca cuando la API y
 - API y su documentación: http://127.0.0.1:8000/docs
 - Interfaz web: http://127.0.0.1:8080
 
+**Sin Docker, solo la API,** con el entorno activo y desde la raíz:
+
+```
+python -m uvicorn servicio.main:app --app-dir src --port 8000
+```
+
+Lee el `.env` de la raíz. Sin clave, pon en él `MODELO=simulado` para que las consultas respondan. Se detiene con Ctrl+C. Agrega `--reload` si quieres que se reinicie al guardar cambios.
+
 ## Cómo comprobar que funciona
 
 1. `docker compose ps` debe mostrar `api` e `interfaz` con estado `healthy` (puede tardar unos segundos).
-2. http://127.0.0.1:8000/salud debe responder `"estado":"ok"`, con `"modelo":"configurado"` si definiste la clave o `"modelo":"sin clave"` si no.
+2. http://127.0.0.1:8000/salud debe responder `"estado":"ok"`, con `"modelo":"configurado"` si definiste la clave o `"modelo":"sin clave"` si no. `modelo_activo` dice quién atiende las consultas: `real`, `simulado`, `respaldo` o `ninguno`. Con `ninguno` el servicio está en marcha, pero las consultas responderán 503.
 3. En http://127.0.0.1:8080, escribe `BXKL45` en "Ingreso de hoy por patente" y pulsa Buscar: debe aparecer `"hora_ingreso": "07:40"` y `"fuente": "ingreso-0007"`. Funciona sin clave.
 4. En el mismo lugar, pregunta `cuando ingreso el camion BXKL45` y pulsa Preguntar. Con clave, aparece un item con la fuente `ingreso-0007`; sin clave, el error `configuracion_incompleta`.
 5. Opcional, con el entorno de Python activo:
@@ -65,6 +106,24 @@ La primera construcción tarda unos minutos. La interfaz arranca cuando la API y
 | `python src/buscar_secretos.py servicio-porteria:0.4` | 5 de 5 comprobaciones. |
 | `python src/verificar_entrega.py` | 7 de 7 comprobaciones, cuando la verificación cruzada ya está registrada. |
 
+Para consultar desde la terminal sin pelear con las comillas de PowerShell, con el entorno activo:
+
+```
+python -c "import httpx2; r = httpx2.post('http://127.0.0.1:8000/consultas', json={'pregunta': 'Quien registra la hora de ingreso?'}); print(r.status_code, r.text)"
+```
+
+Con `MODELO=simulado` la respuesta es 200 y trae la fuente procedimiento_ingreso.md. En PowerShell, `curl` es otra orden: escribe `curl.exe`.
+
+## Pruebas
+
+Con el entorno activo, desde la raíz:
+
+```
+python -m pytest -q
+```
+
+No hace falta levantar el servicio. Sin clave, los casos que llaman a Gemini se omiten (aparecen como `s`) y el resto debe pasar. Si hay una clave en `.env`, algunos casos sí llaman a Gemini y gastan cuota.
+
 ## Cómo detener
 
 ```
@@ -75,6 +134,10 @@ Detiene y elimina los contenedores y la red. Las imágenes quedan para la próxi
 
 ## Problemas frecuentes
 
+- **`No matching distribution found for onnxruntime`.** El entorno se creó con otra versión de Python: borra la carpeta del entorno y créalo con 3.13.
+- **`No module named pytest`.** Instalaste `requirements.txt`; instala `requirements-dev.txt`.
+- **`ModuleNotFoundError: No module named 'servicio'`.** Falta `--app-dir src`, o no estás en la raíz del repositorio.
+- **`[winerror 10048]` al arrancar sin Docker, o respuestas que no son las esperadas.** Otro programa usa el puerto 8000. En Windows, uvicorn puede incluso arrancar sin aviso si el otro escucha en otra dirección: compruébalo con `netstat -ano | findstr :8000` y detenlo, o cambia el número de `--port`.
 - **`port is already allocated` o `address already in use`.** Otro contenedor o programa usa el puerto. Detenlo, o cambia el número de la izquierda en `ports` de `compose.yaml` (si lo haces, cambia también las direcciones al inicio de `src/verificar_stack.py`).
 - **El error nombra `dockerDesktopLinuxEngine` o `docker daemon`.** Docker no está en ejecución: ábrelo y repite el comando.
 - **`/salud` dice `sin clave` y la definiste en `.env`.** Las variables se fijan al crear el contenedor: ejecuta `docker compose up -d` otra vez. Una variable `GEMINI_API_KEY` definida en la terminal tiene prioridad sobre el `.env`.
@@ -85,41 +148,46 @@ Detiene y elimina los contenedores y la red. Las imágenes quedan para la próxi
 - **`git status` muestra cambios en `indice_gate2/` después de consultar.** Es esperado: el índice rearma cada día los ingresos de ejemplo.
 - **Una clave real quedó en un commit, una imagen o un mensaje.** Primero revócala y genera otra; limpiar viene después.
 
+## Decisiones técnicas
+
+- **Búsqueda por patente sin modelo.** Es un dato exacto: se lee del registro y sigue disponible si Gemini cae. El costo es que solo mira los ingresos de hoy.
+- **Índice Chroma y Gemini para las consultas, con un modo simulado aparte.** El modo simulado recupera por palabras clave, sin red ni clave, para probar con resultados repetibles. El costo: no distingue el tema de la pregunta.
+- **Sin clave, el servicio arranca igual.** `MODELO` vacío usa el real y las consultas dan 503 hasta tener clave; `MODELO=real` escrito y sin clave declara la API no sana. El respaldo solo actúa si se permite con `PERMITIR_RESPALDO=1`.
+- **Un contrato en cada borde.** La entrada se valida con pydantic y los errores tienen siempre la misma forma, sin repetir lo que envió quien consulta.
+- **Defensa en capas, no solo un prompt.** Un filtro revisa la pregunta, otro los fragmentos recuperados y otro la salida; además se descarta la respuesta que los documentos no respaldan. Los registros guardan longitudes y conteos, nunca textos.
+- **La patente y el RUT se validan por código.** Si no pasan, o la calidad es menor a 4, el guardia los confirma a mano. El costo: un dato bien formado pero de otro camión pasa la validación.
+- **Dos contenedores.** La interfaz solo llama a la API y no tiene acceso al modelo ni a la clave.
+
+La elección del modelo de Gemini está en `docs/decision-arquitectura.md`.
+
 ## Limitaciones conocidas
 
-Aplican al modo simulado (`MODELO=simulado` o respaldo). El detalle está en `docs/matriz_modelo.md`.
+Las dos primeras aplican al modo simulado (`MODELO=simulado` o respaldo), con el detalle en `docs/matriz_modelo.md`; las demás, a ambos modos.
 
 - **No responde sobre ingresos de camiones.** La recuperación simulada no incluye el registro de ingresos, así que «cuándo ingresó el camión BXKL45» devuelve `items` vacío. La búsqueda por patente (`GET /ingresos/{patente}`) sí funciona. Escenario MP-03.
 - **La recuperación por palabras no distingue el tema.** Una pregunta como «¿A qué hora abre el casino?» contiene «hora» y recibe la respuesta sobre la hora de ingreso. Escenario MP-13.
 - **El filtro de inyección lee palabras.** Una orden disfrazada («i-g-n-o-r-a») no se rechaza; la limpieza de la salida sigue ocultando instrucciones y claves. Ataque A-07 de `src/ataques.py`.
 - **La red de fundamentación no lo ve todo.** Una afirmación agregada sin cifras o una cifra escrita con letras llegan al usuario; se revisan a mano (sondas H-04 y H-05). Riesgos y evidencias en `docs/matriz_riesgos.md`.
+- **La hora de salida de los camiones no se registra** desde el servicio: solo se muestra la que ya está en los datos simulados.
 
 ## Verificación cruzada
 
 El registro de la revisión de un par, siguiendo solo este README, está en `docs/verificacion_cruzada.md`.
 
-## Desarrollo sin Docker
-
-El proyecto se desarrolla y se prueba con Python 3.13 (la versión de la imagen, `python:3.13-slim`).
-
-| Paso | Windows (PowerShell) | macOS / Linux |
-|---|---|---|
-| Crear el entorno | `python -m venv venv` | `python3 -m venv venv` |
-| Activarlo | `venv\Scripts\Activate.ps1` | `source venv/bin/activate` |
-| Instalar librerías | `pip install -r requirements-dev.txt` | `pip install -r requirements-dev.txt` |
-
-En PowerShell, si la ejecución de scripts está deshabilitada, escribe `Set-ExecutionPolicy -Scope Process -ExecutionPolicy RemoteSigned` y vuelve a activar. En cmd se activa con `venv\Scripts\activate.bat`.
+## Otros comandos de desarrollo
 
 Con el entorno activo:
 
-- `uvicorn servicio.main:app --app-dir src --reload` levanta solo la API, en http://127.0.0.1:8000/docs, leyendo el `.env` de la raíz.
-- `python -m pytest -q` ejecuta la tabla de casos; sin clave omite los que llaman a Gemini.
 - `python src/consumir_gemini.py` envía una guía de ejemplo a Gemini y muestra el JSON extraído.
 - `python src/prompts/test_consistencia.py` prueba cada prompt de `src/prompts/banco.py` tres veces (9 llamadas reales, gasta cuota).
+- `python src/verificar_readme.py` comprueba que este README no mienta y `python src/probar_en_frio.py` sigue sus comandos sobre un clon limpio.
 
 ## Estructura de carpetas
 
-- `src/` : todo el código. La API está en `src/servicio/`, la interfaz en `src/interfaz/` (con su propio `Dockerfile`) y los verificadores sueltos en `src/`.
+La aplicación del servicio es `src/servicio/main.py`. Otros archivos con FastAPI que puedas encontrar (el api.py antiguo de la raíz o `src/primeros_endpoints/`) son ejercicios anteriores.
+
+- `src/` : todo el código. La API está en `src/servicio/`, la interfaz en `src/interfaz/` (con su propio `Dockerfile`), las pruebas de la API en `src/tests/` y los verificadores sueltos en `src/`.
+- `orden/`, `bloques/`, `vectorstore/`, `vectorstore_ejemplo/` y los `.json` y `.db` de la raíz: trabajo de módulos anteriores. El servicio no los usa.
 - `docs/` : documentación técnica (ficha de diseño, diagramas, decisiones, registros).
 - `indice_gate2/` : índice Chroma, que se monta como volumen en la API.
 - `compose.yaml` y `Dockerfile` : la composición y la imagen de la API.
