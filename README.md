@@ -9,7 +9,7 @@ La API tiene cuatro operaciones, todas documentadas en http://127.0.0.1:8000/doc
 - `POST /extracciones`: recibe `{"texto": "..."}` con el texto de una guía (de 20 a 2000 caracteres) y devuelve sus datos.
 - `GET /ingresos/{patente}`: el ingreso de hoy de un camión. La patente son cuatro letras y dos dígitos (BXKL45) o dos letras y cuatro dígitos (AB1234).
 
-Los cuerpos van en JSON, con la cabecera `Content-Type: application/json`.
+Los cuerpos van en JSON, con la cabecera `Content-Type: application/json`. Cada operación, con sus reglas, sus errores y ejemplos para copiar, está en `docs/api.md`.
 
 Son dos servicios de Docker Compose: `api` (FastAPI) e `interfaz` (la página web de prueba, en `src/interfaz/`, que llama a la API).
 
@@ -180,6 +180,7 @@ Con el entorno activo:
 
 - `python src/consumir_gemini.py` envía una guía de ejemplo a Gemini y muestra el JSON extraído.
 - `python src/prompts/test_consistencia.py` prueba cada prompt de `src/prompts/banco.py` tres veces (9 llamadas reales, gasta cuota).
+- `python src/generar_api_md.py` vuelve a escribir `docs/api.md`; con `--comprobar` solo avisa si está desactualizado. No usa la clave.
 - `python src/verificar_readme.py` comprueba que este README no mienta y `python src/probar_en_frio.py` sigue sus comandos sobre un clon limpio.
 
 ## Estructura de carpetas
