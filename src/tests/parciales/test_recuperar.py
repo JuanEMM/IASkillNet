@@ -21,6 +21,15 @@ def test_pregunta_fuera_de_los_documentos_no_trae_nada():
     assert recuperar("Cual es el menu del casino?") == []
 
 
+def test_una_palabra_que_solo_contiene_la_clave_no_trae_nada():
+    for pregunta in (
+        "cuál es el horario del casino de la planta",
+        "Cual es la ruta del camion?",
+        "Que camiones hay ahora en planta?",
+    ):
+        assert recuperar(pregunta) == [], pregunta
+
+
 def test_no_distingue_mayusculas():
     assert recuperar("CONTINGENCIA") == recuperar("contingencia")
 

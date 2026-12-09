@@ -36,24 +36,25 @@ SIN_CONTEXTO = json.dumps(
 )
 
 # ---------- recuperar
-# (fuente, palabras que lo traen, texto): el indice de juguete del buscador simulado
+# (fuente, patron de las palabras que lo traen, texto): el indice de juguete del buscador
+# simulado. Los patrones piden palabras completas: "horario" no es "hora" ni "ruta" es "rut".
 MANUAL = [
-    ("procedimiento_ingreso.md", ("hora",),
+    ("procedimiento_ingreso.md", r"\bhoras?\b",
      "La hora de ingreso la registra el sistema con su propio reloj."),
-    ("validacion_datos.md", ("rut", "patente", "placa"),
+    ("validacion_datos.md", r"\b(?:ruts?|patentes?|placas?)\b",
      "La patente y el RUT se validan por codigo antes de registrar el ingreso."),
-    ("contingencia.md", ("no responde", "contingencia", "respondi"),
+    ("contingencia.md", r"\bno responde|\bcontingencia\b|\brespondi",
      "Si el modelo o la API no responden, se usa el ingreso manual de contingencia."),
 ]
 
 
 def buscar_simulado(pregunta, opciones):
-    """Hace de indice sin red ni clave: los textos del MANUAL cuyas palabras estan en la pregunta."""
+    """Hace de indice sin red ni clave: los textos del MANUAL cuyo patron aparece en la pregunta."""
     consulta = pregunta.lower()
     encontrados = [
         SimpleNamespace(page_content=texto, metadata={"fuente": fuente})
-        for fuente, palabras, texto in MANUAL
-        if any(palabra in consulta for palabra in palabras)
+        for fuente, patron, texto in MANUAL
+        if re.search(patron, consulta)
     ]
     return encontrados[: opciones["k"]]
 
