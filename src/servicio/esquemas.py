@@ -44,6 +44,9 @@ class RespuestaConsulta(BaseModel):
         description="Datos encontrados, cada uno con su fuente; vacia si los documentos no cubren la pregunta."
     )
     fuentes: list[str] = Field(description="Documentos recuperados del indice para responder.")
+    mensaje: str | None = Field(
+        default=None, description="Solo aparece si la pregunta se rechaza por seguridad."
+    )
 
 
 class Guia(BaseModel):

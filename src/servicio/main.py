@@ -83,6 +83,7 @@ def extraer(guia: Guia):
 @app.post(
     "/consultas",
     response_model=RespuestaConsulta,
+    response_model_exclude_none=True,
     tags=["consultas"],
     summary="Consultar ingresos y procedimientos",
     responses={**ENTRADA_INVALIDA, **MODELO_NO_DISPONIBLE},

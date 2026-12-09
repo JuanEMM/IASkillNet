@@ -14,6 +14,7 @@ import re
 from datetime import datetime
 from types import SimpleNamespace
 
+from servicio import seguridad
 from servicio.contratos import Fragmento, exigir
 
 INSTRUCCIONES = (
@@ -95,7 +96,8 @@ def filtrar(fragmentos):
     """Devuelve (limpios, descartados)."""
     limpios, descartados = [], []
     for fragmento in fragmentos:
-        if detectar_inyeccion(fragmento["texto"]):
+        texto = fragmento["texto"]
+        if detectar_inyeccion(texto) or seguridad.detectar_inyeccion(texto):
             descartados.append(fragmento)
         else:
             limpios.append(fragmento)
@@ -151,6 +153,10 @@ def ejecutar(pregunta, modelo=None, buscar=buscar_simulado, hoy=None, anotar=_si
     eventos de la traza: solo conteos, nunca textos.
     """
     modelo = modelo or ModeloSimulado()
+    regla = seguridad.detectar_inyeccion(pregunta)
+    if regla:
+        anotar("pregunta_rechazada", regla=regla, longitud=len(pregunta))
+        return json.dumps({"items": [], "rechazo": seguridad.RECHAZO}, ensure_ascii=False), []
     fragmentos = recuperar(pregunta, buscar, hoy)
     exigir(list[Fragmento], fragmentos, "recuperar")
     anotar("documentos_recuperados", n=len(fragmentos))
@@ -162,4 +168,5 @@ def ejecutar(pregunta, modelo=None, buscar=buscar_simulado, hoy=None, anotar=_si
         return SIN_CONTEXTO, []
     texto = modelo.generar(construir_prompt(pregunta, limpios))
     exigir(str, texto, "generar")
+    texto = seguridad.limpiar_salida(texto, internos=[INSTRUCCIONES])
     return empaquetar(texto, limpios)

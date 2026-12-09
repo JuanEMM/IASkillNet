@@ -18,7 +18,7 @@ from datetime import datetime
 from pathlib import Path
 
 from datos_porteria import INGRESOS_EJEMPLO, fuente_de
-from servicio import cadena, config, respaldo
+from servicio import cadena, config, respaldo, seguridad
 
 RAIZ = Path(__file__).resolve().parents[2]
 INDICE_DIR = RAIZ / "indice_gate2"
@@ -76,11 +76,14 @@ def responder(pregunta):
         rag, vectorstore, estado_indice = _obtener_rag()
         resultado = rag.responder(pregunta, vectorstore, estado_indice)
     datos = json.loads(resultado["respuesta"])
-    return {
+    salida = {
         "trace_id": resultado["trace_id"],
         "items": datos.get("items", []),
         "fuentes": resultado["fuentes"],
     }
+    if datos.get("rechazo"):
+        salida["mensaje"] = datos["rechazo"]
+    return salida
 
 
 # ---------- Ingresos de hoy, directo del registro simulado (sin modelo)
@@ -154,10 +157,22 @@ def extraer_guia(texto):
     _evento("consumo_llm", trace_id, input_tokens=uso.get("input_tokens"),
             output_tokens=uso.get("output_tokens"))
     datos = json.loads(mensaje.text)
-    items = [validar_dato(item) for item in datos.get("items", [])]
+    # ni las instrucciones ni una clave salen, diga lo que diga el modelo
+    limpiar = lambda valor: seguridad.limpiar_salida(str(valor), internos=[instrucciones])
+    items = [
+        validar_dato({**item, "atributo": limpiar(item.get("atributo", "")),
+                      "valor": limpiar(item.get("valor", ""))})
+        for item in datos.get("items", [])
+    ]
+    # una guia que trae ordenes no se rechaza (el camion esta en la puerta): la confirma el guardia
+    regla = seguridad.detectar_inyeccion(texto)
+    if regla:
+        _evento("guia_sospechosa", trace_id, regla=regla)
+        items = [{**item, "requiere_confirmacion": True} for item in items]
     _evento("extraccion_validada", trace_id, n_items=len(items),
             n_por_confirmar=sum(i["requiere_confirmacion"] for i in items))
-    return {"trace_id": trace_id, "dateInput": datos.get("dateInput") or ahora, "items": items}
+    fecha = limpiar(datos.get("dateInput") or ahora)
+    return {"trace_id": trace_id, "dateInput": fecha, "items": items}
 
 
 # ---------- Validacion por codigo (RF-02)
