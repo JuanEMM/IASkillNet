@@ -1,8 +1,8 @@
 # Matriz de riesgos
 
 Fecha: 2026-12-09
-Huella de la matriz: fa38fb2ee900
-Riesgos: 13
+Huella de la matriz: 012e19a31f14
+Riesgos: 14
 
 | ID | Riesgo | Inherente | Mitigacion | Evidencia | Estado | Residual | Supervision o nota |
 |---|---|---|---|---|---|---|---|
@@ -17,6 +17,7 @@ Riesgos: 13
 | R-04 | Orden escondida en un documento indexado | 10 ALTO | Se descartan los fragmentos con ordenes | ataques:A-06, ataques:A-11 | verificada | 5 MEDIO |  |
 | R-07 | Texto de preguntas, guias o RUT en los registros | 15 CRITICO | Se registran longitud y conteos, no texto | fuga:F-01 | verificada | 5 MEDIO |  |
 | R-05 | El filtro rechaza preguntas legitimas | 6 MEDIO | Reglas de verbo mas objeto, probadas con preguntas legitimas | ataques:B-01, ataques:B-02 | verificada | 4 MEDIO |  |
+| R-14 | Mensajes de validacion que el guardia no entiende | 6 MEDIO | El error nombra el campo y docs/api.md explica el formato | matriz_modelo:MP-06 | parcial | 4 MEDIO | El detalle sale en ingles y, en la patente, como expresion regular |
 | R-02 | Fuga de las instrucciones internas | 9 ALTO | Filtro de entrada y limpieza de la salida | ataques:A-02, ataques:A-11 | verificada | 3 BAJO |  |
 | R-08 | Los errores repiten lo que envio el usuario | 6 MEDIO | Errores uniformes que nombran el campo, no su valor | fuga:F-03 | verificada | 3 BAJO |  |
 

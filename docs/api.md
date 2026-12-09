@@ -6,6 +6,8 @@ Direccion base: http://127.0.0.1:8000
 
 Salvo que un ejemplo diga otra cosa, se obtiene sin clave y con `MODELO=simulado`. Los valores entre `<` y `>` cambian en cada peticion.
 
+La linea de Python imprime un diccionario de Python: se lee `None`, `True` y `False` donde el JSON dice `null`, `true` y `false`.
+
 ## GET /salud
 
 Comprobar el servicio.
@@ -245,6 +247,10 @@ Consultar ingresos y procedimientos.
 Devuelve los datos encontrados en los procedimientos y en los registros de ingreso.
 
 Cada item trae su fuente. Si los documentos no cubren la pregunta, items va vacia.
+
+Con MODELO=simulado solo cubre tres temas: quien registra la hora de ingreso, como se validan
+la patente y el RUT, y que hacer si el modelo o la API no responden.
+En ese modo no busca en los registros de ingreso: para eso esta GET /ingresos/{patente}.
 
 **Cuerpo (JSON)**
 

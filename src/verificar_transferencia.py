@@ -124,13 +124,17 @@ def main():
         ("TRA-5", "producto declarado", productos_declarados()),
         ("TRA-6", "registro vigente", registro_vigente()),
     ]
+    simulada = t.SIMULADA and bool(t.PASADAS)
+    if simulada:
+        print("AVISO: datos de una SIMULACION con un subagente de IA, no de una persona.\n")
     cumplidas = 0
     for id_, nombre, (ok, evidencia) in comprobaciones:
         cumplidas += ok
         marca = "PASA " if ok else "FALLA"
         print(textwrap.fill(f"{marca} {id_} {nombre} -> {evidencia}", 70, subsequent_indent="      "))
     total = len(comprobaciones)
-    print(f"\n{cumplidas} de {total} comprobaciones cumplidas")
+    coletilla = " (datos simulados)" if simulada else ""
+    print(f"\n{cumplidas} de {total} comprobaciones cumplidas{coletilla}")
     return 0 if cumplidas == total else 1
 
 

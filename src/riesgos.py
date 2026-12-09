@@ -104,6 +104,10 @@ RIESGOS = [
     riesgo("R-13", "Caida o cuota de la API de Gemini", (4, 3),
            "Reintentos con backoff y un 503 que indica el ingreso manual de contingencia",
            ["pruebas:src/tests/parciales/test_contingencia.py"], "verificada", (4, 2)),
+    riesgo("R-14", "Mensajes de validacion que el guardia no entiende", (3, 2),
+           "El error nombra el campo y docs/api.md explica el formato",
+           ["matriz_modelo:MP-06"], "parcial", (2, 2), limites=["T-05"],
+           nota="El detalle sale en ingles y, en la patente, como expresion regular"),
 ]
 
 

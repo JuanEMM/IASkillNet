@@ -92,6 +92,10 @@ def consultar(consulta: Consulta):
     """Devuelve los datos encontrados en los procedimientos y en los registros de ingreso.
 
     Cada item trae su fuente. Si los documentos no cubren la pregunta, items va vacia.
+
+    Con MODELO=simulado solo cubre tres temas: quien registra la hora de ingreso, como se validan
+    la patente y el RUT, y que hacer si el modelo o la API no responden.
+    En ese modo no busca en los registros de ingreso: para eso esta GET /ingresos/{patente}.
     """
     return RespuestaConsulta(**logica.responder(consulta.pregunta))
 
