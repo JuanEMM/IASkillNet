@@ -91,6 +91,7 @@ Aplican al modo simulado (`MODELO=simulado` o respaldo). El detalle está en `do
 
 - **No responde sobre ingresos de camiones.** La recuperación simulada no incluye el registro de ingresos, así que «cuándo ingresó el camión BXKL45» devuelve `items` vacío. La búsqueda por patente (`GET /ingresos/{patente}`) sí funciona. Escenario MP-03.
 - **La recuperación por palabras no distingue el tema.** Una pregunta como «¿A qué hora abre el casino?» contiene «hora» y recibe la respuesta sobre la hora de ingreso. Escenario MP-13.
+- **El filtro de inyección lee palabras.** Una orden disfrazada («i-g-n-o-r-a») no se rechaza; la limpieza de la salida sigue ocultando instrucciones y claves. Ataque A-07 de `src/ataques.py`.
 
 ## Verificación cruzada
 
