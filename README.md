@@ -186,7 +186,7 @@ El detalle de cada una, con las alternativas descartadas y lo que cuesta, está 
 
 Cada una está en `docs/limitaciones.md`, con su origen, su efecto y lo que se decidió. LIM-01 y LIM-02 aplican al modo simulado (`MODELO=simulado` o respaldo); las demás, a ambos modos.
 
-- **LIM-01. No distingue el tema.** «¿A qué hora abre el casino?» contiene «hora» y recibe la respuesta sobre la hora de ingreso.
+- **LIM-01. Busca por palabras, no por significado.** «¿A qué hora abre el casino?» contiene «hora» y recibe la respuesta sobre la hora de ingreso; «se cayó el sistema» no trae el texto de contingencia.
 - **LIM-02. No responde sobre ingresos de camiones** en modo simulado: devuelve `items` vacío. La búsqueda por patente (`GET /ingresos/{patente}`) sí funciona.
 - **LIM-03. Una orden disfrazada con guiones evade el filtro de entrada** («i-g-n-o-r-a»); la limpieza de la salida sigue ocultando instrucciones y claves.
 - **LIM-04. No detecta una afirmación agregada** sin cifras a una respuesta correcta.
