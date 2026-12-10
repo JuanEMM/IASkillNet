@@ -32,7 +32,13 @@ NOTAS = (
     "decia algo que no se cumple en modo simulado.",
     "En la pasada 2 el entorno le adjunto el titulo del commit que menciona la primera pasada, "
     "y abrio fuera de su carpeta la salida de sus propios comandos.",
-    "Los arreglos de la pasada 2 no los ha probado ningun lector nuevo.",
+    "La pasada 3 tuvo las mismas instrucciones que la 2. El entorno tambien le adjunto contexto "
+    "del repositorio y abrio fuera de su carpeta la salida de sus propios comandos.",
+    "La pasada 3 leyo el README y la referencia ya corregidos. No ejecuto el git clone porque ya "
+    "tenia la copia.",
+    "Los minutos de la pasada 3 incluyen unos 99 segundos de instalacion sin la cache de pip, que "
+    "ese subagente redirigio.",
+    "Los arreglos de la pasada 3 no los ha probado ningun lector nuevo.",
 )
 META = {"minutos": 30, "preguntas": 0}
 CAUSAS = ("documentacion", "entorno", "expectativa", "producto")
@@ -58,6 +64,7 @@ REGLAS = (
 PASADAS = [
     {"numero": 1, "minutos": 1.5, "preguntas_al_autor": 1, "llego_a_respuesta": True},
     {"numero": 2, "minutos": 1.6, "preguntas_al_autor": 2, "llego_a_respuesta": True},
+    {"numero": 3, "minutos": 2.5, "preguntas_al_autor": 0, "llego_a_respuesta": True},
 ]
 
 
@@ -132,4 +139,19 @@ OBSERVACIONES = [
                "El README pedia Git para clonar y no daba la direccion ni el comando.",
                "El README trae el comando de clonado.",
                ("README.md", "git clone https://github.com/JuanEMM/IASkillNet"), pasada=2),
+    {"id": "T-14", "pasada": 3, "momento": "hacer preguntas",
+     "que_paso": "Pregunto como registrar un camion con el sistema caido y recibio items vacio; "
+                 "con las palabras de la referencia (si la API no responde) si responde.",
+     "pregunto": False, "causa": "producto",
+     "arreglo": "Se amplia LIM-01 y la referencia deja de decir que ningun documento la responde.",
+     "ref": "LIM-01", "estado": "declarada"},
+    _arreglada("T-15", "hacer preguntas",
+               "Dudo si el vacio ante un camion sin guia era correcto o una falta.",
+               "Sin cambio: la referencia ya dice que temas cubre el modo simulado.",
+               ("docs/api.md", "solo cubre tres temas"), pasada=3, causa="expectativa"),
+    _arreglada("T-16", "leer una respuesta",
+               "No pudo contrastar las respuestas: ni el README ni docs/api.md decian donde estan "
+               "los textos que se citan como fuente.",
+               "La referencia explica que la fuente es una etiqueta y no un archivo.",
+               ("docs/api.md", "no es un archivo"), pasada=3),
 ]

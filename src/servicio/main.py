@@ -92,7 +92,11 @@ def consultar(consulta: Consulta):
     """Devuelve los datos encontrados en los procedimientos y en los registros de ingreso.
 
     Cada item trae su fuente. Si los documentos no cubren la pregunta, items va vacia.
-    Una respuesta vacia no es un si ni un no: ningun documento del modo en uso la responde.
+    Una respuesta vacia no es un si ni un no: no se encontro un texto que la responda. Con
+    MODELO=simulado la busqueda es por palabras y puede salir vacia aunque haya un texto sobre
+    el tema, si se pregunta de otra forma.
+    En un procedimiento, la fuente es la etiqueta de un texto escrito en el codigo del servicio:
+    no es un archivo que se pueda abrir.
 
     calidad va de 1 a 5, y menor a 4 es parcial o dudoso. En un ingreso es la calidad anotada
     en el registro. Con MODELO=simulado es siempre 5 y no dice si el dato responde la pregunta.
