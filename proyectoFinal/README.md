@@ -19,6 +19,141 @@ Beneficios y Bonos.
 | Resultados | Aciertos y preguntas que más se fallan |
 | Consola en vivo (`/#/consola`) | Cada paso de cada petición, mientras ocurre |
 
+## Levantar el proyecto
+
+No necesitas ninguna clave: parte en **modo simulado**, con datos de ejemplo. Los pasos se
+probaron en Windows con PowerShell.
+
+### Paso 1. Descargar
+
+Con [Git](https://git-scm.com/downloads):
+
+```powershell
+git clone https://github.com/JuanEMM/IASkillNet.git
+cd IASkillNet\proyectoFinal
+```
+
+Sin Git: en la página del repositorio, **Code → Download ZIP**, descomprime y abre una terminal
+dentro de la carpeta `proyectoFinal`.
+
+**Todos los comandos de este documento se ejecutan desde `proyectoFinal`.**
+
+### Paso 2. Elegir una de las dos opciones
+
+#### Opción A: con Docker (recomendada)
+
+Solo necesitas [Docker Desktop](https://www.docker.com/products/docker-desktop/), **abierto** y
+con el motor funcionando. No hace falta instalar Python ni Node.
+
+```powershell
+docker compose up -d --build
+```
+
+La primera vez descarga imágenes y paquetes: necesita internet y puede tardar varios minutos.
+
+Abre <http://127.0.0.1:8080>. Abajo a la izquierda debe decir **Modo simulado**.
+
+Para apagar: `docker compose down`. Para volver a encender: `docker compose up -d`.
+
+#### Opción B: sin Docker
+
+Necesitas [Python **3.13**](https://www.python.org/downloads/) y
+[Node.js **24**](https://nodejs.org/). Tiene que ser Python 3.13: las versiones de las librerías
+están fijadas para él, y con 3.15, por ejemplo, la instalación falla.
+
+Preparar (una sola vez):
+
+```powershell
+py -3.13 -m venv venv
+venv\Scripts\pip install -r requirements-dev.txt
+Copy-Item .env.example .env
+cd interfaz\web; npm ci; npm run build; cd ..\..
+```
+
+Levantar: abre **dos terminales**, las dos en `proyectoFinal`, y déjalas abiertas.
+
+```powershell
+# terminal 1: la API
+venv\Scripts\python -m uvicorn servicio.main:app --port 8000
+```
+
+```powershell
+# terminal 2: la interfaz
+venv\Scripts\python -m uvicorn interfaz.main:app --port 8080
+```
+
+Abre <http://127.0.0.1:8080>. Se apaga con `Ctrl+C` en cada terminal.
+
+### Paso 3. Comprobar que funciona
+
+1. En **Preguntar**, escribe `¿Tengo seguro dental?`: responde con el dato y su fuente.
+2. En **Revisión**, pulsa *Proponer una pregunta* y luego *Aprobar*.
+3. En **Inducción**, responde las preguntas.
+
+Consola en vivo: <http://127.0.0.1:8080/#/consola>. Documentación de la API:
+<http://127.0.0.1:8000/docs>.
+
+### Si algo falla
+
+| Mensaje o síntoma | Qué hacer |
+|---|---|
+| `dockerDesktopLinuxEngine ... cannot find the file` | Docker Desktop está cerrado: ábrelo, espera y repite |
+| `port is already allocated` o `error while attempting to bind` | Otro programa usa el puerto 8000 u 8080: ciérralo y repite |
+| `py -3.13` no encuentra esa versión | Instala Python 3.13 |
+| `No matching distribution found for onnxruntime` | El entorno se creó con otro Python: borra la carpeta `venv` y créalo con `py -3.13` |
+| PowerShell no deja ejecutar `npm` (scripts deshabilitados) | Escribe `npm.cmd` en vez de `npm` |
+| La página dice «Falta construir la página» | Repite la línea de `npm` y reinicia la interfaz |
+| La página carga pero dice «Sin conexión» | La API no está encendida: revisa la terminal 1 o `docker compose ps` |
+| En Linux falla *Proponer una pregunta* (no probado en Linux) | Probablemente es un permiso: `sudo chown -R 10001 datos/estado indice` |
+
+## Cargar un reglamento propio
+
+Opcional. Necesita Python (también si usas Docker) y `pdftotext`, que viene con Git para Windows.
+
+```powershell
+py -3.13 cargar_reglamento.py "ruta\al\reglamento.pdf"
+```
+
+Deja el texto ordenado por capítulos y artículos en `datos/privado/reglamento.md`, que
+reemplaza al de ejemplo. Después reinicia la API: con Docker, `docker compose restart api`;
+sin Docker, `Ctrl+C` en la terminal 1 y vuelve a levantarla.
+
+Para mostrar o entregar el proyecto solo con datos inventados, aunque exista un reglamento
+cargado, pon `SOLO_EJEMPLO=1` en `.env` (si no existe: `Copy-Item .env.example .env`). Después,
+con Docker ejecuta `docker compose up -d`; sin Docker, reinicia la API.
+
+## Modos del modelo
+
+| `MODELO` | Búsqueda y respuesta | Clave |
+|---|---|---|
+| `simulado` | Por palabras (BM25); copia las oraciones más parecidas | No |
+| `real` o vacío | Embeddings de Gemini en Chroma y respuesta de Gemini | Sí |
+
+Para usar el modo real:
+
+1. Crea una clave en [Google AI Studio](https://aistudio.google.com/apikey).
+2. Abre el archivo `.env` (si no existe: `Copy-Item .env.example .env`), pega tu clave a
+   continuación de `GEMINI_API_KEY=` y pon `MODELO=real`. Ese archivo no se sube.
+3. Construye el índice. El primer comando solo muestra qué se enviaría; el segundo **envía el
+   texto a Google y gasta cuota**.
+
+Con Docker:
+
+```powershell
+docker compose run --rm api python indexar_corpus.py
+docker compose run --rm api python indexar_corpus.py --enviar
+docker compose up -d
+```
+
+Sin Docker (y después reinicia la API):
+
+```powershell
+venv\Scripts\python indexar_corpus.py
+venv\Scripts\python indexar_corpus.py --enviar
+```
+
+Con `PERMITIR_RESPALDO=1`, si falta la clave atiende el modo simulado.
+
 ## Cómo está armado
 
 ```
@@ -45,68 +180,6 @@ indexar_corpus.py     construye el índice de Chroma (modo real)
 compose.yaml          API + interfaz
 ```
 
-## Ejecutar con Docker
-
-Desde `proyectoFinal/`:
-
-```bash
-docker compose up -d --build
-```
-
-Abre <http://127.0.0.1:8080> (consola: <http://127.0.0.1:8080/#/consola>; documentación de la
-API: <http://127.0.0.1:8000/docs>). Parte en modo simulado: no necesita clave. Se apaga con
-`docker compose down`.
-
-## Ejecutar sin Docker
-
-Python 3.13 y Node 24, en PowerShell, desde `proyectoFinal/`:
-
-```powershell
-python -m venv venv
-venv\Scripts\pip install -r requirements-dev.txt
-Copy-Item .env.example .env
-cd interfaz\web; npm ci; npm run build; cd ..\..
-```
-
-En una terminal la API y en otra la interfaz:
-
-```powershell
-venv\Scripts\python -m uvicorn servicio.main:app --port 8000
-```
-
-```powershell
-venv\Scripts\python -m uvicorn interfaz.main:app --port 8080
-```
-
-## Cargar un reglamento propio
-
-```powershell
-venv\Scripts\python cargar_reglamento.py "ruta\al\reglamento.pdf"
-```
-
-Deja el texto ordenado por capítulos y artículos en `datos/privado/reglamento.md`, que
-reemplaza al de ejemplo. Necesita `pdftotext` (viene con Git para Windows). Reinicia la API
-después de cargarlo.
-
-Para mostrar o entregar el proyecto solo con datos inventados, aunque exista un reglamento
-cargado, pon `SOLO_EJEMPLO=1` en `.env` y reinicia.
-
-## Modos del modelo
-
-| `MODELO` | Búsqueda y respuesta | Clave |
-|---|---|---|
-| `simulado` | Por palabras (BM25); copia las oraciones más parecidas | No |
-| `real` o vacío | Embeddings de Gemini en Chroma y respuesta de Gemini | Sí |
-
-Para el modo real: pon `GEMINI_API_KEY` y `MODELO=real` en `.env` y construye el índice.
-
-```powershell
-venv\Scripts\python indexar_corpus.py            # muestra qué se enviaría, sin enviar
-venv\Scripts\python indexar_corpus.py --enviar   # envía el texto a Google y gasta cuota
-```
-
-Con `PERMITIR_RESPALDO=1`, si falta la clave atiende el modo simulado.
-
 ## API
 
 | Método y ruta | Qué hace |
@@ -122,6 +195,8 @@ Con `PERMITIR_RESPALDO=1`, si falta la clave atiende el modo simulado.
 | `GET /trazas?desde=0` | Eventos que muestra la consola |
 
 ## Pruebas
+
+Con el entorno de la opción B:
 
 ```powershell
 venv\Scripts\python -m pytest
