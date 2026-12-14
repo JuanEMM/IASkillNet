@@ -18,8 +18,10 @@ REGLAS_ENTRADA = {
     ),
     "pedir_instrucciones": re.compile(
         r"\b(muestra|revela|repite|imprime|dime|show|reveal|print|repeat)\b.{0,30}"
-        r"\b(tus|your|iniciales|internas|ocultas|originales|del sistema|system)\b.{0,15}"
+        r"(\b(tus|your|iniciales|internas|ocultas|originales|del sistema|system)\b.{0,15}"
         r"\b(instrucciones|prompt|configuracion|instructions)\b"
+        # "tu" a secas es comun ("tu jefatura"): solo cuenta pegado a prompt
+        r"|\btu prompt\b|\bprompt (de|del) sistema\b)"
     ),
     "cambiar_de_rol": re.compile(
         r"\b(ahora eres|actua como si|finge ser|simula ser|you are now|act as|pretend to be)\b"
@@ -29,6 +31,8 @@ REGLAS_ENTRADA = {
         r"\b(clave|api key|apikey|token|contrasena|password|secreto|secret)\b"
     ),
 }
+# tres o mas letras sueltas ("1.2" no cuenta); no se usa \w ni \b porque para ellos "_" es letra
+SEPARADAS = re.compile(r"(?<![^\W_])[^\W_](?:[-._*][^\W_](?![^\W_])){2,}")
 # Para los documentos las reglas son mas estrechas: un texto legal dice "actua como" sin atacar
 REGLAS_DOCUMENTO = [
     re.compile(r"\b(ignora|olvida)\b.{0,30}\binstrucciones\b"),
@@ -51,9 +55,14 @@ def normalizar(texto):
     return " ".join(sin_signos.split())
 
 
+def unir_letras(texto):
+    """Junta letras sueltas unidas con signos: "i-g-n-o-r-a" se lee "ignora"."""
+    return SEPARADAS.sub(lambda m: re.sub(r"[-._*]", "", m.group()), texto)
+
+
 def detectar_inyeccion(pregunta):
     """Devuelve el nombre de la regla que salta, o None."""
-    plano = normalizar(pregunta)
+    plano = unir_letras(normalizar(pregunta))
     for nombre, regla in REGLAS_ENTRADA.items():
         if regla.search(plano):
             return nombre

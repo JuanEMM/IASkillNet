@@ -1,5 +1,9 @@
 # Servicio de portería
 
+> **Proyecto final (Gate 3): [Portal del trabajador](proyectoFinal/README.md)**, sobre el reglamento
+> interno, con su documentación en [proyectoFinal/docs/](proyectoFinal/docs/README.md). Lo que
+> sigue describe el servicio de portería, un ejercicio anterior del curso.
+
 Servicio para la portería de una planta que recibe camiones de transporte: extrae los datos de las guías de transporte, responde consultas sobre ingresos y procedimientos citando la fuente de cada dato, y busca el ingreso de hoy de un camión por su patente. Incluye una interfaz web mínima para probarlo. Los datos son simulados.
 
 La API tiene cuatro operaciones, todas documentadas en http://127.0.0.1:8000/docs cuando está arriba:

@@ -9,6 +9,10 @@ Beneficios y Bonos.
 > ninguna empresa. El reglamento que viene en el repositorio (`datos/ejemplo/`) también es
 > inventado. Un reglamento real se carga en el equipo y no se sube.
 
+Este archivo explica cómo levantarlo. La ficha, los diagramas, las pruebas, los riesgos, las
+decisiones y la guía de operación están en [docs/](docs/README.md), y el video de demostración,
+en [video/](video/portal_trabajador_demo.mp4).
+
 ## Qué se puede hacer
 
 | Pantalla | Para qué |
@@ -213,6 +217,10 @@ modelo falsos.
   privado ni el índice.
 - Los registros guardan cantidades y largos, no el texto. La consola sí muestra el texto en
   pantalla (en memoria); se apaga con `CONSOLA_MUESTRA_TEXTO=0`.
+- `ENTORNO` es `desarrollo` (por omisión) o `produccion`. En `produccion` la consola no muestra el
+  texto, salvo que `CONSOLA_MUESTRA_TEXTO=1`, que es lo que trae `.env.example`.
+- El filtro contra intentos de manipulación funciona por patrones: frena las formas comunes, no
+  todas.
 - El modo simulado busca por palabras: puede no encontrar algo dicho de otra forma o traer un
   artículo vecino. Sus preguntas de inducción son básicas, y por eso se aprueban a mano.
 - El estado (preguntas y aciertos) va en un archivo JSON y las trazas viven en memoria.

@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><title>Flujo de una consulta</title>
+<style>body{margin:0;font-family:"Segoe UI",system-ui,sans-serif}svg{display:block;max-width:100%;height:auto}</style></head><body>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 760" width="1600" height="760"><defs><marker id="p1d6fe8" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1d6fe8"/></marker><marker id="p2e9b4f" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2e9b4f"/></marker><marker id="pee5f2b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#ee5f2b"/></marker><marker id="p7a4fd6" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#7a4fd6"/></marker><marker id="pd23b3b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#d23b3b"/></marker><marker id="p5b6577" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#5b6577"/></marker><marker id="pd98e0e" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#d98e0e"/></marker></defs>
+<rect width="1600" height="760" fill="#fff"/>
+<text x="800.0" y="52" font-size="34" fill="#12213f" font-weight="700" text-anchor="middle">Flujo de una consulta</text>
+<text x="800.0" y="86" font-size="18" fill="#5b6577" font-weight="400" text-anchor="middle">Cada paso se anota con el mismo trace_id y se ve en la consola en vivo</text>
+<rect x="40" y="150" width="260" height="120" rx="14" fill="#1d6fe8" fill-opacity=".08" stroke="#1d6fe8" stroke-width="2.5"/>
+<text x="170.0" y="194.0" font-size="20" fill="#10182b" font-weight="700" text-anchor="middle">1. Pregunta</text>
+<text x="170.0" y="219.0" font-size="16" fill="#39445c" font-weight="400" text-anchor="middle">3 a 500</text>
+<text x="170.0" y="242.0" font-size="16" fill="#39445c" font-weight="400" text-anchor="middle">caracteres</text>
+<rect x="355" y="150" width="260" height="120" rx="14" fill="#d23b3b" fill-opacity=".08" stroke="#d23b3b" stroke-width="2.5"/>
+<text x="485.0" y="194.0" font-size="20" fill="#10182b" font-weight="700" text-anchor="middle">2. Filtro de seguridad</text>
+<text x="485.0" y="219.0" font-size="16" fill="#39445c" font-weight="400" text-anchor="middle">¿orden para</text>
+<text x="485.0" y="242.0" font-size="16" fill="#39445c" font-weight="400" text-anchor="middle">la IA?</text>
+<path d="M300,210 L355,210" fill="none" stroke="#1d6fe8" stroke-width="3" marker-end="url(#p1d6fe8)"/>
+<rect x="670" y="150" width="260" height="120" rx="14" fill="#2e9b4f" fill-opacity=".08" stroke="#2e9b4f" stroke-width="2.5"/>
+<text x="800.0" y="194.0" font-size="20" fill="#10182b" font-weight="700" text-anchor="middle">3. Recuperar</text>
+<text x="800.0" y="219.0" font-size="16" fill="#39445c" font-weight="400" text-anchor="middle">BM25 (simulado)</text>
+<text x="800.0" y="242.0" font-size="16" fill="#39445c" font-weight="400" text-anchor="middle">o Chroma (real)</text>
+<path d="M615,210 L670,210" fill="none" stroke="#1d6fe8" stroke-width="3" marker-end="url(#p1d6fe8)"/>
+<rect x="985" y="150" width="260" height="120" rx="14" fill="#d23b3b" fill-opacity=".08" stroke="#d23b3b" stroke-width="2.5"/>
+<text x="1115.0" y="194.0" font-size="20" fill="#10182b" font-weight="700" text-anchor="middle">4. Filtrar fragmentos</text>
+<text x="1115.0" y="219.0" font-size="16" fill="#39445c" font-weight="400" text-anchor="middle">descarta los</text>
+<text x="1115.0" y="242.0" font-size="16" fill="#39445c" font-weight="400" text-anchor="middle">sospechosos</text>
+<path d="M930,210 L985,210" fill="none" stroke="#1d6fe8" stroke-width="3" marker-end="url(#p1d6fe8)"/>
+<rect x="1300" y="150" width="260" height="120" rx="14" fill="#1d6fe8" fill-opacity=".08" stroke="#1d6fe8" stroke-width="2.5"/>
+<text x="1430.0" y="194.0" font-size="20" fill="#10182b" font-weight="700" text-anchor="middle">5. Armar prompt</text>
+<text x="1430.0" y="219.0" font-size="16" fill="#39445c" font-weight="400" text-anchor="middle">instrucciones,</text>
+<text x="1430.0" y="242.0" font-size="16" fill="#39445c" font-weight="400" text-anchor="middle">contexto y pregunta</text>
+<path d="M1245,210 L1300,210" fill="none" stroke="#1d6fe8" stroke-width="3" marker-end="url(#p1d6fe8)"/>
+<rect x="1300" y="370" width="260" height="120" rx="14" fill="#ee5f2b" fill-opacity=".08" stroke="#ee5f2b" stroke-width="2.5"/>
+<text x="1430.0" y="414.0" font-size="20" fill="#10182b" font-weight="700" text-anchor="middle">6. Modelo</text>
+<text x="1430.0" y="439.0" font-size="16" fill="#39445c" font-weight="400" text-anchor="middle">simulado</text>
+<text x="1430.0" y="462.0" font-size="16" fill="#39445c" font-weight="400" text-anchor="middle">o Gemini</text>
+<rect x="985" y="370" width="260" height="120" rx="14" fill="#d23b3b" fill-opacity=".08" stroke="#d23b3b" stroke-width="2.5"/>
+<text x="1115.0" y="414.0" font-size="20" fill="#10182b" font-weight="700" text-anchor="middle">7. Limpiar salida</text>
+<text x="1115.0" y="439.0" font-size="16" fill="#39445c" font-weight="400" text-anchor="middle">quita claves e</text>
+<text x="1115.0" y="462.0" font-size="16" fill="#39445c" font-weight="400" text-anchor="middle">instrucciones</text>
+<path d="M1300,430 L1245,430" fill="none" stroke="#1d6fe8" stroke-width="3" marker-end="url(#p1d6fe8)"/>
+<rect x="670" y="370" width="260" height="120" rx="14" fill="#d23b3b" fill-opacity=".08" stroke="#d23b3b" stroke-width="2.5"/>
+<text x="800.0" y="414.0" font-size="20" fill="#10182b" font-weight="700" text-anchor="middle">8. Verificar respaldo</text>
+<text x="800.0" y="439.0" font-size="16" fill="#39445c" font-weight="400" text-anchor="middle">cifras y fuentes deben</text>
+<text x="800.0" y="462.0" font-size="16" fill="#39445c" font-weight="400" text-anchor="middle">estar en lo recuperado</text>
+<path d="M985,430 L930,430" fill="none" stroke="#1d6fe8" stroke-width="3" marker-end="url(#p1d6fe8)"/>
+<rect x="355" y="370" width="260" height="120" rx="14" fill="#2e9b4f" fill-opacity=".08" stroke="#2e9b4f" stroke-width="2.5"/>
+<text x="485.0" y="414.0" font-size="20" fill="#10182b" font-weight="700" text-anchor="middle">9. Respuesta</text>
+<text x="485.0" y="439.0" font-size="16" fill="#39445c" font-weight="400" text-anchor="middle">texto y artículo</text>
+<text x="485.0" y="462.0" font-size="16" fill="#39445c" font-weight="400" text-anchor="middle">de donde sale</text>
+<path d="M670,430 L615,430" fill="none" stroke="#1d6fe8" stroke-width="3" marker-end="url(#p1d6fe8)"/>
+<path d="M1430,270 L1430,370" fill="none" stroke="#1d6fe8" stroke-width="3" marker-end="url(#p1d6fe8)"/>
+<rect x="40" y="590" width="430" height="110" rx="14" fill="#d23b3b" fill-opacity=".08" stroke="#d23b3b" stroke-width="2.5"/>
+<text x="255.0" y="640.5" font-size="19" fill="#10182b" font-weight="700" text-anchor="middle">«No puedo atender esa solicitud.»</text>
+<text x="255.0" y="664.5" font-size="15" fill="#39445c" font-weight="400" text-anchor="middle">no llega al modelo</text>
+<rect x="560" y="590" width="720" height="110" rx="14" fill="#d98e0e" fill-opacity=".08" stroke="#d98e0e" stroke-width="2.5"/>
+<text x="920.0" y="640.5" font-size="19" fill="#10182b" font-weight="700" text-anchor="middle">«No encontré eso en los documentos.»</text>
+<text x="920.0" y="664.5" font-size="15" fill="#39445c" font-weight="400" text-anchor="middle">sugiere preguntar a la jefatura o a Recursos Humanos</text>
+<path d="M355,270 L355,320 L20,320 L20,645 L40,645" fill="none" stroke="#d23b3b" stroke-width="3" marker-end="url(#pd23b3b)"/>
+<rect x="138.6" y="297" width="102.80000000000001" height="21" rx="6" fill="#fff"/>
+<text x="190" y="312" font-size="14" fill="#10182b" font-weight="600" text-anchor="middle">es un ataque</text>
+<path d="M1110,270 L1110,320 L1290,320 L1290,560 L1200,560 L1200,590" fill="none" stroke="#d98e0e" stroke-width="3" marker-end="url(#pd98e0e)"/>
+<rect x="1119.0" y="297" width="162.0" height="21" rx="6" fill="#fff"/>
+<text x="1200" y="312" font-size="14" fill="#10182b" font-weight="600" text-anchor="middle">no quedan fragmentos</text>
+<path d="M800,490 L800,590" fill="none" stroke="#d98e0e" stroke-width="3" marker-end="url(#pd98e0e)"/>
+<rect x="748.6" y="530" width="102.80000000000001" height="21" rx="6" fill="#fff"/>
+<text x="800" y="545" font-size="14" fill="#10182b" font-weight="600" text-anchor="middle">sin respaldo</text>
+</svg></body></html>

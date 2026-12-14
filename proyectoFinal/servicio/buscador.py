@@ -32,6 +32,7 @@ SINONIMOS = {
     "tarde": "atraso", "borracho": "alcohol ebriedad", "ebrio": "alcohol ebriedad", "ebriedad": "alcohol",
     "copete": "alcohol", "almorzar": "almuerzo", "comer": "comida", "manejar": "transito", "trago": "alcohol", "casco": "proteccion", "epp": "proteccion",
     "pido": "solicitar", "pedir": "solicitar", "castigo": "sancion", "multa": "sancion", "despido": "termino", "acoso": "acoso",
+    "celular": "telefono", "movil": "telefono", "atrasado": "atraso",
 }
 # "me caso" y "me voy a casar" son un matrimonio; "en caso de" no
 CASARSE = re.compile(r"\bme (caso|casare)\b|\bcasar(me|se|nos)?\b")

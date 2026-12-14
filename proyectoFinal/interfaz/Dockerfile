@@ -2,7 +2,13 @@
 # con Compose, desde proyectoFinal/:
 #     docker compose build interfaz
 
-# Etapa 1: construir la pagina de React
+# Etapa 1: las librerias de Python, antes que cualquier codigo
+FROM python:3.13-slim AS base
+WORKDIR /app
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+
+# Etapa 2: construir la pagina de React
 FROM node:24-alpine AS pagina
 WORKDIR /web
 COPY web/package.json web/package-lock.json ./
@@ -10,16 +16,11 @@ RUN npm ci
 COPY web/ .
 RUN npm run build
 
-# Etapa 2: la interfaz que la entrega, ya sin Node
-FROM python:3.13-slim
+# Etapa 3: la interfaz que la entrega, ya sin Node
+FROM base
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1
-
-WORKDIR /app
-
-COPY requirements.txt .
-RUN pip install --no-cache-dir -r requirements.txt
 
 RUN useradd --create-home --uid 10001 app
 
