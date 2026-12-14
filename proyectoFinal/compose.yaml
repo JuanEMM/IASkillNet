@@ -1,0 +1,38 @@
+# La API y la interfaz web del portal.
+#     docker compose up -d --build        (apagar: docker compose down)
+# Para validar este archivo usa "docker compose config --quiet": sin --quiet imprime la clave.
+name: portal-trabajador
+
+services:
+  api:
+    build: .
+    image: portal-api:0.1
+    environment:
+      # secreto: sale del .env de esta carpeta; vacio, el servicio arranca igual
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      ENTORNO: ${ENTORNO:-desarrollo}
+      # simulado (por omision aqui): sin clave ni cuota; real: Chroma y Gemini
+      MODELO: ${MODELO:-simulado}
+      PERMITIR_RESPALDO: ${PERMITIR_RESPALDO:-0}
+      CONSOLA_MUESTRA_TEXTO: ${CONSOLA_MUESTRA_TEXTO:-}
+      # 1: ignora datos/privado/ y usa solo documentos inventados (para la demo y la entrega)
+      SOLO_EJEMPLO: ${SOLO_EJEMPLO:-0}
+    volumes:
+      - ./datos/privado:/app/datos/privado:ro
+      - ./datos/estado:/app/datos/estado
+      - ./indice:/app/indice
+    ports:
+      # solo este equipo: no hay inicio de sesion
+      - "127.0.0.1:8000:8000"
+
+  interfaz:
+    build: ./interfaz
+    image: portal-interfaz:0.1
+    environment:
+      # entre contenedores, el nombre del servicio es la direccion (nunca localhost)
+      API_URL: http://api:8000
+    ports:
+      - "127.0.0.1:8080:8000"
+    depends_on:
+      api:
+        condition: service_healthy

@@ -1,0 +1,16 @@
+# el reglamento real y todo lo que contiene su texto: nunca se suben
+datos/privado/
+datos/estado/
+indice/
+*.pdf
+
+# secretos y entorno
+.env
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# interfaz
+interfaz/web/node_modules/
+interfaz/web/dist/

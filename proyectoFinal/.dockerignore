@@ -1,0 +1,12 @@
+.env
+venv
+.venv
+**/__pycache__
+**/*.pyc
+.pytest_cache
+datos/privado
+datos/estado
+indice
+*.pdf
+interfaz
+tests

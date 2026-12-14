@@ -1,0 +1,14 @@
+[
+ {"id": "ej-p1", "seccion": "reglamento", "articulo_id": "reg-4",
+  "pregunta": "Necesitas salir antes el viernes para un trámite. ¿Con cuánta anticipación pides el permiso?",
+  "opciones": ["El mismo viernes", "Al menos 24 horas antes", "No hace falta pedirlo"], "correcta": 1,
+  "explicacion": "Todo permiso se solicita a la jefatura con al menos 24 horas de anticipación."},
+ {"id": "ej-p2", "seccion": "reglamento", "articulo_id": "reg-7",
+  "pregunta": "Vas manejando dentro de la planta. ¿Cuál es la velocidad máxima?",
+  "opciones": ["20 kilómetros por hora", "40 kilómetros por hora", "No hay límite"], "correcta": 0,
+  "explicacion": "La velocidad máxima dentro del recinto es de 20 kilómetros por hora."},
+ {"id": "ej-p3", "seccion": "reglamento", "articulo_id": "reg-8",
+  "pregunta": "Notas que alguien de tu turno llegó con signos de haber bebido. ¿Qué corresponde hacer?",
+  "opciones": ["No decir nada", "Pedirle que se vaya a su casa", "Avisar a tu jefatura"], "correcta": 2,
+  "explicacion": "Quien sepa que alguien está en ese estado debe avisar a su jefatura."}
+]
