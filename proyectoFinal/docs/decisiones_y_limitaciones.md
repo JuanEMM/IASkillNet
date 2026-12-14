@@ -24,11 +24,16 @@ Fecha: 2026-12-14
   esperar al trabajador.
 - **Costo:** las respuestas del chat no pasan por una persona.
 
-### D-04 Documentos en Markdown, con los privados aparte
-- **Decisión:** cada sección es un archivo ordenado por capítulos y artículos;
-  `datos/privado/` reemplaza al de ejemplo y no se sube. `SOLO_EJEMPLO=1` lo ignora.
-- **Descartado:** leer el PDF en cada consulta, y subir el reglamento real al repositorio.
-- **Costo:** al cambiar un documento hay que reiniciar y, en modo real, volver a indexar.
+### D-04 Documentos en Markdown, y el reglamento publicado sin datos identificables
+- **Decisión:** cada sección es un archivo ordenado por capítulos y artículos.
+  `datos/reglamento.md` es el reglamento del proyecto, con el nombre de la empresa, la
+  dirección, las personas, los teléfonos y los correos reemplazados por datos ficticios.
+  `datos/privado/` lo reemplaza en el propio equipo y no se sube. `datos/ejemplo/` guarda uno
+  corto e inventado para las pruebas y la matriz (`SOLO_EJEMPLO=1`).
+- **Descartado:** leer el PDF en cada consulta; subir el original, que trae datos de personas; y
+  entregar solo el inventado, que no cubre preguntas reales, como la de la ropa de trabajo.
+- **Costo:** fuera de los datos reemplazados, el texto es el original; al cambiar un documento
+  hay que reiniciar y, en modo real, volver a indexar.
 
 ### D-05 Dos contenedores
 - **Decisión:** la interfaz entrega la página y reenvía `/api/*`; no tiene lógica ni clave.
@@ -74,3 +79,4 @@ Fecha: 2026-12-14
 | LIM-06 | Las trazas viven en memoria y el estado en un archivo | D-06 | Al reiniciar se pierde la consola | Declarada |
 | LIM-07 | Las preguntas simuladas son mecánicas | `servicio/induccion.py` | La alternativa correcta es una oración del artículo | Declarada: se aprueban a mano |
 | LIM-08 | No se ha probado en Linux ni en Mac | — | En Linux, los volúmenes podrían quedar sin permiso de escritura | Declarada |
+| LIM-09 | La matriz de pruebas, los ejemplos de la API y el video usan el reglamento corto de ejemplo | `matriz_pruebas.md` | Con el reglamento completo solo se probaron las preguntas sugeridas, dos sobre ropa y el tiempo de respuesta | Declarada |

@@ -7,13 +7,13 @@
 | [Flujo de una consulta](diagrama_flujo_consulta.png) | Los nueve pasos y sus salidas de rechazo | Completo |
 | [Aprobación por una persona](diagrama_aprobacion.png) | La pausa del grafo y la decisión | Completo |
 | [Matriz de pruebas](matriz_pruebas.md) | 26 escenarios ejecutados y 2 pendientes de Gemini | 26 pasan; la primera pasada dio 22 |
-| [Matriz de riesgos](matriz_riesgos.md) | 13 riesgos con mitigación y evidencia | Completa |
-| [Decisiones y limitaciones](decisiones_y_limitaciones.md) | 10 decisiones y 8 limitaciones | Completo |
+| [Matriz de riesgos](matriz_riesgos.md) | 14 riesgos con mitigación y evidencia | Completa |
+| [Decisiones y limitaciones](decisiones_y_limitaciones.md) | 10 decisiones y 9 limitaciones | Completo |
 | [Guía de operación](guia_operacion.md) | Requisitos, configuración, arranque y problemas | Completa |
 | [Referencia de la API](api.md) | Ejemplos con respuestas reales | Completa |
 | [Costo y tiempo de respuesta](costos_y_latencia.md) | Medición en modo simulado | Falta Gemini |
 | [Registro de ejecución](registro_ejecucion.md) | Qué se ejecutó y qué dio | Completo |
-| [Video de demostración](../video/portal_trabajador_demo.mp4) | Recorrido por las pantallas, con subtítulos | Completo |
+| [Video de demostración](../video/portal_trabajador_demo.mp4) | Recorrido por las pantallas, con subtítulos, usando el reglamento de ejemplo | Completo |
 | [Revisión del alcance](revision_alcance.md) | Revisión de la ficha por otra persona | **Pendiente** |
 | [Verificación cruzada](verificacion_cruzada.md) | Un par sigue solo el README | **Pendiente** |
 | [Prueba de transferencia](prueba_transferencia.md) | Alguien nuevo usa el proyecto | **Pendiente** |

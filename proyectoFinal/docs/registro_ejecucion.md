@@ -10,7 +10,7 @@ Ejecutó: Claude (asistente de IA), a pedido del autor
 
 | Comando | Resultado |
 |---|---|
-| `python -m pytest -q` | 47 pasan |
+| `python -m pytest -q` | 49 pasan |
 | `python docs/generar_evidencia.py` | 26 de 26 escenarios pasan |
 | Latencia, 100 consultas por HTTP | ver `costos_y_latencia.md` |
 
@@ -61,6 +61,21 @@ Repetido después de las correcciones, sobre una copia limpia y reutilizando cap
 |---|---|
 | `python ../src/verificar_dockerfile.py Dockerfile` | 7 de 7 (antes 6 de 7: faltaba excluir `.git`) |
 | `python ../src/verificar_dockerfile.py interfaz/Dockerfile` | 7 de 7 (antes 5 de 7: etapas y `.dockerignore`) |
+
+## Con el reglamento completo
+
+Se publicó `datos/reglamento.md` con los datos de empresa y personas reemplazados por ficticios.
+Sobre una copia limpia, sin `datos/privado/`, con `docker compose up -d --build`:
+
+| Prueba | Resultado |
+|---|---|
+| Secciones cargadas | Reglamento 243 artículos, Beneficios 9, Bonos 9 |
+| Vacaciones, permiso y celular | `reg-27`, `reg-31` y `reg-229` |
+| Ropa de trabajo y manga corta | `reg-229` y `reg-157` |
+| Pregunta ajena | Dice que no lo encontró |
+| Proponer y aprobar sobre el reglamento | 201 `pendiente` y 200 `aprobada` |
+| 100 consultas por la interfaz | mediana 7 ms, percentil 95 23 ms, máximo 31 ms |
+| `indexar_corpus.py` sin `--enviar` | 502 fragmentos, 383.675 caracteres; no envió nada |
 
 ## No ejecutado
 

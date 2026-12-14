@@ -7,8 +7,10 @@ Formato de cada archivo:
     ### Articulo 12. Titulo             (o "### Titulo" si no es un articulo)
     texto
 
-datos/privado/<seccion>.md, si existe, reemplaza al archivo del repositorio. Ahi va el
-reglamento real, que no se sube a git.
+datos/reglamento.md es el reglamento del proyecto, con los datos de empresa y personas
+cambiados por ficticios. datos/ejemplo/reglamento.md es uno corto, inventado, para las pruebas
+(SOLO_EJEMPLO=1). datos/privado/<seccion>.md, si existe, reemplaza a los anteriores: ahi va un
+documento propio, que no se sube a git.
 """
 import re
 from dataclasses import dataclass
@@ -38,7 +40,7 @@ def ruta_de(seccion):
     privada = DATOS / "privado" / f"{seccion}.md"
     if privada.is_file() and not config.solo_ejemplo():
         return privada
-    if seccion == "reglamento":
+    if seccion == "reglamento" and config.solo_ejemplo():
         return DATOS / "ejemplo" / "reglamento.md"
     return DATOS / f"{seccion}.md"
 

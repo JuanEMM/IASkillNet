@@ -7,9 +7,9 @@ Medido el 2026-12-14 por `docs/generar_evidencia.py` en Windows 11, Python 3.13.
 | Medida | Valor |
 |---|---|
 | Consultas | 100 |
-| Mediana | 14.9 ms |
-| Percentil 95 | 30.6 ms |
-| Máximo (incluye la primera, que construye el índice) | 31.5 ms |
+| Mediana | 17.5 ms |
+| Percentil 95 | 31.8 ms |
+| Máximo (incluye la primera, que construye el índice) | 32.7 ms |
 | Tamaño del prompt, promedio | 994 caracteres |
 | Tamaño del prompt, máximo | 1187 caracteres |
 | Costo en dinero | 0: no llama a ningún servicio externo |

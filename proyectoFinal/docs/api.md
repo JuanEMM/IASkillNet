@@ -80,7 +80,7 @@ Responde **200**:
 
 ```json
 {
-  "trace_id": "trace-6f917013",
+  "trace_id": "trace-6f90524a",
   "items": [
     {
       "atributo": "extracto",
@@ -109,7 +109,7 @@ Responde **200**:
 
 ```json
 {
-  "trace_id": "trace-e8ade98d",
+  "trace_id": "trace-3e526f06",
   "items": [],
   "fuentes": [],
   "mensaje": "No encontré eso en los documentos. Prueba preguntarlo con otras palabras o consulta a tu jefatura o a Recursos Humanos."
@@ -155,19 +155,19 @@ Responde **201**:
 
 ```json
 {
-  "id": "preg-03c160ee",
+  "id": "preg-f85b14a9",
   "seccion": "beneficios",
-  "articulo_id": "ben-2",
+  "articulo_id": "ben-7",
   "estado": "pendiente",
   "origen": "simulado",
-  "pregunta": "Según el seguro dental (Seguro dental), ¿cuál de estas afirmaciones corresponde?",
+  "pregunta": "Según el capacitación (Capacitación), ¿cuál de estas afirmaciones corresponde?",
   "opciones": [
-    "El trabajador tiene 1 día de permiso pagado al año para cambiarse de casa.",
+    "La empresa financia hasta $300.000 al año por trabajador en cursos relacionados con su cargo.",
     "Los trabajadores tienen un 30% de descuento en el gimnasio en convenio, presentando su credencial.",
-    "El seguro dental reembolsa el 50% de las atenciones dentales, con un tope de 10 UF al año."
+    "El trabajador paga $1.000 por comida y se descuenta por planilla."
   ],
-  "correcta": 2,
-  "explicacion": "El seguro dental reembolsa el 50% de las atenciones dentales, con un tope de 10 UF al año."
+  "correcta": 0,
+  "explicacion": "La empresa financia hasta $300.000 al año por trabajador en cursos relacionados con su cargo."
 }
 ```
 
@@ -180,26 +180,26 @@ Responde **200** (se muestra solo el primer elemento):
 ```json
 [
   {
-    "id": "preg-e5472d28",
+    "id": "preg-7660eed1",
     "seccion": "reglamento",
-    "articulo_id": "reg-5",
+    "articulo_id": "reg-10",
     "estado": "pendiente",
     "origen": "simulado",
-    "pregunta": "Según el artículo 5 (Feriado anual), ¿cuál de estas afirmaciones corresponde?",
+    "pregunta": "Según el artículo 10 (Sanciones), ¿cuál de estas afirmaciones corresponde?",
     "opciones": [
+      "Las infracciones al reglamento se sancionan con amonestación verbal, amonestación escrita o multa de hasta el 25% de la remuneración diaria.",
       "La empresa los entrega sin costo y deben reponerse cuando estén dañados.",
-      "Con más de un año de servicio, el trabajador tiene derecho a 15 días hábiles de vacaciones pagadas.",
-      "Para ingresar, el trabajador debe presentar su cédula de identidad, los certificados de previsión y salud, y los exámenes preocupacionales."
+      "Más de 3 atrasos en un mes dan lugar a una amonestación escrita."
     ],
-    "correcta": 1,
-    "explicacion": "Con más de un año de servicio, el trabajador tiene derecho a 15 días hábiles de vacaciones pagadas."
+    "correcta": 0,
+    "explicacion": "Las infracciones al reglamento se sancionan con amonestación verbal, amonestación escrita o multa de hasta el 25% de la remuneración diaria."
   }
 ]
 ```
 
 ## Aprobar o rechazar
 
-`POST /induccion/preguntas/preg-e5472d28/decision`
+`POST /induccion/preguntas/preg-7660eed1/decision`
 
 Envía:
 
@@ -211,19 +211,19 @@ Responde **200**:
 
 ```json
 {
-  "id": "preg-e5472d28",
+  "id": "preg-7660eed1",
   "seccion": "reglamento",
-  "articulo_id": "reg-5",
+  "articulo_id": "reg-10",
   "estado": "descartada",
   "origen": "simulado",
-  "pregunta": "Según el artículo 5 (Feriado anual), ¿cuál de estas afirmaciones corresponde?",
+  "pregunta": "Según el artículo 10 (Sanciones), ¿cuál de estas afirmaciones corresponde?",
   "opciones": [
+    "Las infracciones al reglamento se sancionan con amonestación verbal, amonestación escrita o multa de hasta el 25% de la remuneración diaria.",
     "La empresa los entrega sin costo y deben reponerse cuando estén dañados.",
-    "Con más de un año de servicio, el trabajador tiene derecho a 15 días hábiles de vacaciones pagadas.",
-    "Para ingresar, el trabajador debe presentar su cédula de identidad, los certificados de previsión y salud, y los exámenes preocupacionales."
+    "Más de 3 atrasos en un mes dan lugar a una amonestación escrita."
   ],
-  "correcta": 1,
-  "explicacion": "Con más de un año de servicio, el trabajador tiene derecho a 15 días hábiles de vacaciones pagadas."
+  "correcta": 0,
+  "explicacion": "Las infracciones al reglamento se sancionan con amonestación verbal, amonestación escrita o multa de hasta el 25% de la remuneración diaria."
 }
 ```
 
@@ -317,8 +317,8 @@ Responde **200**:
   "eventos": [
     {
       "n": 1,
-      "hora": "14:35:15",
-      "trace_id": "trace-d044635a",
+      "hora": "17:00:01",
+      "trace_id": "trace-3a00dfb7",
       "paso": "pregunta_recibida",
       "detalle": {
         "caracteres": 32,
@@ -328,8 +328,8 @@ Responde **200**:
     },
     {
       "n": 2,
-      "hora": "14:35:15",
-      "trace_id": "trace-d044635a",
+      "hora": "17:00:01",
+      "trace_id": "trace-3a00dfb7",
       "paso": "filtro_de_seguridad",
       "detalle": {
         "resultado": "pasa"

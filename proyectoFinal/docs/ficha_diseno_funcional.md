@@ -15,8 +15,8 @@ entendió, ni qué partes del reglamento conviene reforzar.
 Se espera que cualquier trabajador obtenga en menos de un minuto una respuesta con el artículo
 de donde sale, y que la empresa sepa qué temas de la inducción se fallan más.
 
-El reglamento de ejemplo, los beneficios y los bonos del repositorio son **inventados**. No hay
-mediciones del problema en una empresa real.
+Los beneficios y los bonos del repositorio son **inventados**, y en el reglamento los datos de
+empresa y personas se reemplazaron por ficticios. No hay mediciones del problema en una empresa.
 
 ## 2. Requerimientos y alcance (MVP)
 ### Requerimientos funcionales

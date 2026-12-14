@@ -41,7 +41,7 @@ def clave_modelo():
 
 
 def solo_ejemplo():
-    """1: ignora datos/privado/ y usa los documentos inventados del repositorio."""
+    """1: ignora datos/privado/ y usa el reglamento corto de ejemplo, todo inventado."""
     return os.environ.get("SOLO_EJEMPLO", "0") == "1"
 
 

@@ -6,8 +6,8 @@ aprueba antes de que lleguen a los trabajadores. Tiene tres secciones: Reglament
 Beneficios y Bonos.
 
 > **Beneficios y Bonos son información inventada** para el ejercicio: no son beneficios reales de
-> ninguna empresa. El reglamento que viene en el repositorio (`datos/ejemplo/`) también es
-> inventado. Un reglamento real se carga en el equipo y no se sube.
+> ninguna empresa. En el **reglamento interno** (`datos/reglamento.md`), el nombre de la empresa,
+> la dirección, las personas, los teléfonos y los correos se reemplazaron por datos ficticios.
 
 Este archivo explica cómo levantarlo. La ficha, los diagramas, las pruebas, los riesgos, las
 decisiones y la guía de operación están en [docs/](docs/README.md), y el video de demostración,
@@ -25,7 +25,7 @@ en [video/](video/portal_trabajador_demo.mp4).
 
 ## Levantar el proyecto
 
-No necesitas ninguna clave: parte en **modo simulado**, con datos de ejemplo. Los pasos se
+No necesitas ninguna clave: parte en **modo simulado**. Los pasos se
 probaron en Windows con PowerShell.
 
 ### Paso 1. Descargar
@@ -119,11 +119,11 @@ py -3.13 cargar_reglamento.py "ruta\al\reglamento.pdf"
 ```
 
 Deja el texto ordenado por capítulos y artículos en `datos/privado/reglamento.md`, que
-reemplaza al de ejemplo. Después reinicia la API: con Docker, `docker compose restart api`;
+reemplaza al del repositorio. Después reinicia la API: con Docker, `docker compose restart api`;
 sin Docker, `Ctrl+C` en la terminal 1 y vuelve a levantarla.
 
-Para mostrar o entregar el proyecto solo con datos inventados, aunque exista un reglamento
-cargado, pon `SOLO_EJEMPLO=1` en `.env` (si no existe: `Copy-Item .env.example .env`). Después,
+Hay además un reglamento corto e inventado, de 10 artículos (`datos/ejemplo/`), que usan las
+pruebas. Para levantar el portal con él, pon `SOLO_EJEMPLO=1` en `.env` (si no existe: `Copy-Item .env.example .env`). Después,
 con Docker ejecuta `docker compose up -d`; sin Docker, reinicia la API.
 
 ## Modos del modelo
@@ -139,7 +139,8 @@ Para usar el modo real:
 2. Abre el archivo `.env` (si no existe: `Copy-Item .env.example .env`), pega tu clave a
    continuación de `GEMINI_API_KEY=` y pon `MODELO=real`. Ese archivo no se sube.
 3. Construye el índice. El primer comando solo muestra qué se enviaría; el segundo **envía el
-   texto a Google y gasta cuota**.
+   texto a Google y gasta cuota**. El reglamento son unos 500 fragmentos: puede tardar varios
+   minutos o chocar con el límite de la cuota gratuita (no se ha probado con Gemini).
 
 Con Docker:
 
@@ -177,7 +178,7 @@ La inducción es un grafo de LangGraph: `proponer → comprobar → supervisar �
 ```
 servicio/             API: main, logica, cadena, buscador, rag_real, induccion, seguridad...
 interfaz/             proxy (main.py) y página React (web/)
-datos/                beneficios, bonos, preguntas y el reglamento de ejemplo
+datos/                reglamento, beneficios, bonos, preguntas y el reglamento de ejemplo
 tests/                pruebas sin clave ni red
 cargar_reglamento.py  pasa un reglamento en PDF a datos/privado/
 indexar_corpus.py     construye el índice de Chroma (modo real)

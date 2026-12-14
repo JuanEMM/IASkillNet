@@ -15,7 +15,7 @@ services:
       MODELO: ${MODELO:-simulado}
       PERMITIR_RESPALDO: ${PERMITIR_RESPALDO:-0}
       CONSOLA_MUESTRA_TEXTO: ${CONSOLA_MUESTRA_TEXTO:-}
-      # 1: ignora datos/privado/ y usa solo documentos inventados (para la demo y la entrega)
+      # 1: usa el reglamento corto de ejemplo (inventado) en vez del reglamento del proyecto
       SOLO_EJEMPLO: ${SOLO_EJEMPLO:-0}
     volumes:
       - ./datos/privado:/app/datos/privado:ro

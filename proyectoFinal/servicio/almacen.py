@@ -1,7 +1,7 @@
 """Preguntas de la induccion y respuestas, en un archivo JSON.
 
 No se guarda quien responde: solo si acerto. Las preguntas iniciales salen de datos/preguntas.json
-y, si existe, de datos/privado/preguntas.json.
+mas las del reglamento que este cargado.
 """
 import json
 import threading
@@ -19,10 +19,9 @@ def _ruta():
 def _semillas():
     rutas = [documentos.DATOS / "preguntas.json"]
     # las del reglamento citan articulos por numero: solo sirven con el documento del que salieron
-    if documentos.ruta_de("reglamento").parent.name == "privado":
-        rutas.append(documentos.DATOS / "privado" / "preguntas.json")
-    else:
-        rutas.append(documentos.DATOS / "ejemplo" / "preguntas.json")
+    carpeta = documentos.ruta_de("reglamento").parent
+    nombre = "preguntas_reglamento.json" if carpeta == documentos.DATOS else "preguntas.json"
+    rutas.append(carpeta / nombre)
     preguntas = []
     for ruta in rutas:
         if ruta.is_file():

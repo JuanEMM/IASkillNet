@@ -1,0 +1,22 @@
+[
+ {"id": "reg-p1", "seccion": "reglamento", "articulo_id": "reg-31",
+  "pregunta": "Necesitas ausentarte unas horas el jueves por un trámite personal. ¿Cómo pides el permiso?",
+  "opciones": ["Avisando a un compañero el mismo día", "Por el sistema ERP, con al menos 24 horas de anticipación, a tu jefatura", "No se pide si son pocas horas"], "correcta": 1,
+  "explicacion": "Todo permiso se solicita previamente por el sistema ERP, con al menos 24 horas de anticipación, al jefe respectivo para su autorización."},
+ {"id": "reg-p2", "seccion": "reglamento", "articulo_id": "reg-27",
+  "pregunta": "Cumples más de un año en la empresa. ¿Cuántos días de feriado anual te corresponden como base?",
+  "opciones": ["15 días hábiles", "10 días corridos", "30 días hábiles"], "correcta": 0,
+  "explicacion": "Los trabajadores con más de un año de servicio tienen derecho a un feriado anual de 15 días hábiles."},
+ {"id": "reg-p3", "seccion": "reglamento", "articulo_id": "reg-28",
+  "pregunta": "Estás contando los días de tus vacaciones. ¿Cómo se considera el sábado?",
+  "opciones": ["Siempre hábil", "Hábil solo si tienes turno", "Siempre inhábil"], "correcta": 2,
+  "explicacion": "Para los efectos del feriado, el sábado se considera siempre inhábil."},
+ {"id": "reg-p4", "seccion": "reglamento", "articulo_id": "reg-87",
+  "pregunta": "Ves que alguien llegó a trabajar bajo la influencia del alcohol. ¿Cuál es tu obligación?",
+  "opciones": ["Avisar a tu jefatura, al jefe de turno o a Prevención de Riesgos", "Esperar al final del turno", "Ninguna, no es asunto tuyo"], "correcta": 0,
+  "explicacion": "Quien tome conocimiento tiene la obligación de avisar a su jefe directo, al jefe de turno o al Departamento de Prevención de Riesgos."},
+ {"id": "reg-p5", "seccion": "reglamento", "articulo_id": "reg-84",
+  "pregunta": "¿Cuál es el máximo de una multa como sanción disciplinaria?",
+  "opciones": ["El 50% del sueldo mensual", "El 25% de la remuneración diaria", "No existen las multas"], "correcta": 1,
+  "explicacion": "Entre las sanciones está la multa de hasta un máximo de 25% de la remuneración diaria."}
+]

@@ -23,7 +23,7 @@ Las variables van en `.env` (se copia de `.env.example`) y no se suben a git.
 | `MODELO` | `simulado`, `real` o vacío | Quién responde. Vacío equivale a `real` sin exigirlo. En `.env.example` y en Compose viene `simulado` | Sí |
 | `PERMITIR_RESPALDO` | `0` o `1` | Con 1, si falta la clave atiende el modo simulado | Sí |
 | `CONSOLA_MUESTRA_TEXTO` | `0` o `1` | Si la consola muestra preguntas y fragmentos. `.env.example` trae 1 | Sí |
-| `SOLO_EJEMPLO` | `0` o `1` | Con 1 ignora `datos/privado/` y usa solo documentos inventados | Sí |
+| `SOLO_EJEMPLO` | `0` o `1` | Con 1 usa el reglamento corto de ejemplo, no el completo ni `datos/privado/` | Sí |
 | `ESTADO_DIR` | una carpeta | Dónde se guardan preguntas y aciertos (por omisión `datos/estado/`) | No |
 | `API_URL` | dirección de la API | La usa la interfaz. Compose ya la define | La fija Compose |
 
@@ -53,7 +53,7 @@ venv\Scripts\python -m uvicorn interfaz.main:app --port 8080
 | Abrir <http://127.0.0.1:8080> | La página, con «Modo simulado» abajo a la izquierda |
 | Preguntar `¿Tengo seguro dental?` | 50% con tope de 10 UF, con su fuente |
 | Revisión → Proponer → Aprobar → Inducción | La pregunta aprobada aparece en la práctica |
-| `venv\Scripts\python -m pytest` | Todas las pruebas pasan: 47 al 2026-12-14 (requiere la instalación sin Docker) |
+| `venv\Scripts\python -m pytest` | Todas las pruebas pasan: 49 al 2026-12-14 (requiere la instalación sin Docker) |
 
 ## Cómo detener
 
