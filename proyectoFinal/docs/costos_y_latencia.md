@@ -1,6 +1,6 @@
 # Costo y tiempo de respuesta
 
-Medido el 2026-12-14 por `docs/generar_evidencia.py` en Windows 11, Python 3.13.6: 100 consultas por HTTP al servidor, una tras otra, en el mismo equipo y sin Docker.
+Lo midió `docs/generar_evidencia.py` el 2026-12-14, en Windows 11 con Python 3.13.6. Son 100 consultas por HTTP al servidor, una tras otra, en el mismo equipo y sin Docker.
 
 ## Modo simulado (medido)
 
@@ -16,11 +16,11 @@ Medido el 2026-12-14 por `docs/generar_evidencia.py` en Windows 11, Python 3.13.
 
 ## Modo real con Gemini (pendiente)
 
-**No se ha medido.** Estos números no dicen nada sobre Gemini. Para medirlo: poner la clave en `.env`, `MODELO=real`, construir el índice y repetir las consultas. La consola (`/#/consola`) muestra en el paso «Modelo» el tiempo (`ms`) y los `tokens` de cada llamada.
+Esto todavía no se midió, y los números de arriba no dicen nada sobre Gemini. Para medirlo hay que poner la clave en `.env`, usar `MODELO=real`, construir el índice y repetir las consultas. La consola (`/#/consola`) muestra, en el paso «Modelo», el tiempo (`ms`) y los `tokens` de cada llamada.
 
 | Qué gasta cuota | Cuándo |
 |---|---|
 | `gemini-embedding-001` | Al indexar (todos los fragmentos) y en cada consulta |
 | `gemini-3.5-flash-lite` | En cada consulta con fragmentos y en cada pregunta propuesta |
 
-El costo por consulta se calcula con los tokens medidos y la tarifa vigente de Google, que conviene revisar en el momento: no se anota aquí.
+El costo por consulta sale de los tokens medidos y de la tarifa vigente de Google. Esa tarifa cambia, así que conviene mirarla el día de la medición y no se anota aquí.

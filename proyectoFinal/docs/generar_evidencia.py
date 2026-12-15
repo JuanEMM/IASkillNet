@@ -420,9 +420,9 @@ prompts = [e["detalle"]["caracteres"] for e in eventos if e["paso"] == "prompt_a
 p95 = tiempos[int(len(tiempos) * 0.95) - 1]
 costos = [
     "# Costo y tiempo de respuesta", "",
-    f"Medido el {date.today().isoformat()} por `docs/generar_evidencia.py` en {platform.system()} "
-    f"{platform.release()}, Python {platform.python_version()}: {len(tiempos)} consultas por HTTP al "
-    "servidor, una tras otra, en el mismo equipo y sin Docker.", "",
+    f"Lo midió `docs/generar_evidencia.py` el {date.today().isoformat()}, en {platform.system()} "
+    f"{platform.release()} con Python {platform.python_version()}. Son {len(tiempos)} consultas por "
+    "HTTP al servidor, una tras otra, en el mismo equipo y sin Docker.", "",
     "## Modo simulado (medido)", "",
     "| Medida | Valor |", "|---|---|",
     f"| Consultas | {len(tiempos)} |",
@@ -433,14 +433,15 @@ costos = [
     f"| Tamaño del prompt, máximo | {max(prompts)} caracteres |",
     "| Costo en dinero | 0: no llama a ningún servicio externo |", "",
     "## Modo real con Gemini (pendiente)", "",
-    "**No se ha medido.** Estos números no dicen nada sobre Gemini. Para medirlo: poner la clave en "
-    "`.env`, `MODELO=real`, construir el índice y repetir las consultas. La consola (`/#/consola`) "
-    "muestra en el paso «Modelo» el tiempo (`ms`) y los `tokens` de cada llamada.", "",
+    "Esto todavía no se midió, y los números de arriba no dicen nada sobre Gemini. Para medirlo hay "
+    "que poner la clave en `.env`, usar `MODELO=real`, construir el índice y repetir las consultas. "
+    "La consola (`/#/consola`) muestra, en el paso «Modelo», el tiempo (`ms`) y los `tokens` de cada "
+    "llamada.", "",
     "| Qué gasta cuota | Cuándo |", "|---|---|",
     "| `gemini-embedding-001` | Al indexar (todos los fragmentos) y en cada consulta |",
     "| `gemini-3.5-flash-lite` | En cada consulta con fragmentos y en cada pregunta propuesta |", "",
-    "El costo por consulta se calcula con los tokens medidos y la tarifa vigente de Google, que "
-    "conviene revisar en el momento: no se anota aquí.", "",
+    "El costo por consulta sale de los tokens medidos y de la tarifa vigente de Google. Esa tarifa "
+    "cambia, así que conviene mirarla el día de la medición y no se anota aquí.", "",
 ]
 (DOCS / "costos_y_latencia.md").write_text("\n".join(costos), encoding="utf-8")
 
