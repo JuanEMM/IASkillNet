@@ -23,3 +23,6 @@ Thumbs.db
 # Practica de la revision cruzada (Bloque 34): no se versiona
 src/practica_revision/
 .pytest_cache/
+
+# Apoyo para el Gate 3 (guia de defensa, verificadores): no es del proyecto, no se versiona
+gate3_apoyo/

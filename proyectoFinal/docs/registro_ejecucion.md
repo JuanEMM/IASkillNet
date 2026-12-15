@@ -77,6 +77,18 @@ Sobre una copia limpia, sin `datos/privado/`, con `docker compose up -d --build`
 | 100 consultas por la interfaz | mediana 7 ms, percentil 95 23 ms, máximo 31 ms |
 | `indexar_corpus.py` sin `--enviar` | 502 fragmentos, 383.675 caracteres; no envió nada |
 
+## Revisiones hechas por agentes de IA, 2026-12-15
+
+Las tres las hizo un agente de IA que no conocía el proyecto, sobre una copia limpia del árbol de trabajo (sin commit), sin clave y en modo simulado. Ninguno pudo abrir un navegador. Cada documento tiene sus hallazgos y lo que se decidió.
+
+| Documento | Resultado |
+|---|---|
+| `revision_alcance.md` | 6 hallazgos, todos aceptados y corregidos en la ficha |
+| `verificacion_cruzada.md` | 6 de 6 criterios PASAN, con 6 hallazgos sobre el README, ya corregidos |
+| `prueba_transferencia.md` | Una pasada que cumple la meta, con 8 observaciones; 6 llevaron un cambio en el README |
+
+Siguen sin hacerse por una persona.
+
 ## No ejecutado
 
 - Modo real con Gemini: consultas, indexado con `--enviar` y propuestas de preguntas.

@@ -319,11 +319,11 @@ matriz = [
     f"Generada el {date.today().isoformat()} por `docs/generar_evidencia.py`, con los documentos de "
     "ejemplo, en **modo simulado** y sin clave. «Obtenido» es lo que devolvió el servicio.", "",
     f"**Resultado: {pasan} de {len(filas)} escenarios pasan.** "
-    + ("Los que fallan son limitaciones conocidas y están en `decisiones_y_limitaciones.md`."
+    + ("Los que fallan son limitaciones conocidas y están en `limitaciones.md`."
        if pasan < len(filas) else
        "La primera ejecución dio 22 de 26: fallaron MP-09, MP-10, MP-23 y MP-24. Se corrigió el código y "
        "se repitió la matriz completa (ver `registro_ejecucion.md`). Que pasen estas frases no asegura "
-       "que pasen otras parecidas: ver `decisiones_y_limitaciones.md`."), "",
+       "que pasen otras parecidas: ver `limitaciones.md`."), "",
     "| ID | Criterio | Escenario | Esperado | Obtenido | Estado |", "|---|---|---|---|---|---|",
     *["| " + " | ".join(f) + " |" for f in filas], "",
     "## Pendiente", "",

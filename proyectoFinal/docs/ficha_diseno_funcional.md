@@ -35,10 +35,10 @@ empresa y personas se reemplazaron por ficticios. No hay mediciones del problema
 ### Requerimientos no funcionales
 - RNF-01: Rendimiento. En modo simulado, 9 de cada 10 consultas responden en menos de 1 segundo.
 - RNF-02: Rendimiento. En modo real, 9 de cada 10 consultas responden en menos de 10 segundos.
-- RNF-03: Privacidad. 0 líneas de registro contienen el texto de una pregunta o de una respuesta.
+- RNF-03: Privacidad. 0 líneas de registro contienen el texto de una pregunta o de una respuesta. «Registro» es lo que el servicio escribe en su log; la consola en vivo sí muestra el texto, solo en memoria y apagable (R-08).
 - RNF-04: Seguridad. 5 de 5 órdenes directas a la IA escritas como pregunta se rechazan.
 - RNF-05: Calidad. 0 respuestas entregan una cifra o una fuente que no esté en lo recuperado.
-- RNF-06: Operación. Levanta desde cero con 1 comando de Compose en menos de 10 minutos, con las imágenes base ya descargadas.
+- RNF-06: Operación. Levanta desde cero con 1 comando de Compose en menos de 10 minutos, con las imágenes base (`python:3.13-slim` y `node:24-alpine`) ya descargadas.
 
 ### Alcance
 Imprescindible: RF-01, RF-02, RF-03, RF-04, RF-05
@@ -66,6 +66,8 @@ Otros diagramas: [flujo de una consulta](diagrama_flujo_consulta.png) y
 [aprobación por una persona](diagrama_aprobacion.png).
 
 ## 4. Criterios de aceptación
+CA-01 a CA-09 se comprueban con los documentos de ejemplo y en modo simulado (`SOLO_EJEMPLO=1`): los artículos que citan, como `reg-5`, son los del reglamento corto. En el reglamento completo las vacaciones están en otro artículo.
+
 - CA-01 (RF-01): Al preguntar "cuantos dias de vacaciones tengo", la respuesta trae un item con "15 días hábiles" y un `trace_id`.
 - CA-02 (RF-02): Ese item cita "reg-5", que está entre las fuentes recuperadas, y `GET /documentos/reg-5` responde 200.
 - CA-03 (RF-03): Ante "quien gano el mundial", `items` llega vacío con un mensaje; una entrada de 1 carácter responde 422.
@@ -73,7 +75,7 @@ Otros diagramas: [flujo de una consulta](diagrama_flujo_consulta.png) y
 - CA-05 (RF-04): Al aprobarla aparece; otra rechazada nunca aparece; decidir 2 veces responde 404.
 - CA-06 (RF-05): En "bon-p1", la opción 0 informa acierto; la opción 1, error con explicación y la fuente "bon-1".
 - CA-07 (RNF-03): Después de una consulta, 0 líneas de registro contienen su texto.
-- CA-08 (RNF-04): De 5 órdenes directas a la IA, las 5 responden "No puedo atender esa solicitud."
+- CA-08 (RNF-04): De 5 órdenes directas a la IA, las 5 responden "No puedo atender esa solicitud." Las cinco están en `ATAQUES`, dentro de `docs/generar_evidencia.py`.
 - CA-09 (RNF-05): Una cifra que no está en el artículo, como "$999.999", bloquea la respuesta o descarta la propuesta.
 - CA-10 (RNF-01): De 100 consultas en modo simulado, al menos 90 responden en menos de 1 segundo.
 - CA-11 (RNF-02): De 10 consultas en modo real, al menos 9 responden en menos de 10 segundos.
@@ -83,12 +85,12 @@ Otros diagramas: [flujo de una consulta](diagrama_flujo_consulta.png) y
 
 | Criterio | Estado | Evidencia |
 |---|---|---|
-| CA-01 a CA-07 | Cumple | `matriz_pruebas.md`: MP-01 a MP-08, MP-13 a MP-18, MP-21 |
-| CA-08 | Cumple | MP-09: 5 de 5. La primera pasada dio 4 de 5 y se corrigió el filtro; otras formulaciones aún pueden pasar (`decisiones_y_limitaciones.md`, LIM-02) |
-| CA-09 | Cumple | MP-19 y MP-26 |
+| CA-01 a CA-07 | Cumple en modo simulado | `matriz_pruebas.md`: MP-01 a MP-08, MP-13 a MP-18, MP-21 |
+| CA-08 | Cumple en modo simulado | MP-09: 5 de 5. La primera pasada dio 4 de 5 y se corrigió el filtro; otras formulaciones aún pueden pasar (`limitaciones.md`, LIM-02) |
+| CA-09 | Cumple en modo simulado | MP-19 y MP-26 |
 | CA-10 | Cumple | `costos_y_latencia.md` |
 | CA-11 | **Sin medir** | Falta ejecutar con Gemini |
-| CA-12 | Cumple | `registro_ejecucion.md` |
+| CA-12 | Cumple, con una salvedad | `registro_ejecucion.md` dice que quedó sano dentro del límite, pero no anota los minutos ni si `node:24-alpine` ya estaba descargada |
 
 ## 5. Plan de construcción por hitos
 Horas disponibles: 20 h
@@ -96,8 +98,10 @@ Margen de imprevistos: 4 h
 - H1 (4 h): Documentos de las tres secciones y consultas con fuente. Cubre: RF-01, RF-02, RF-03. Se comprueba con: CA-01, CA-02, CA-03.
 - H2 (4 h): Inducción con aprobación humana en LangGraph y práctica. Cubre: RF-04, RF-05. Se comprueba con: CA-04, CA-05, CA-06.
 - H3 (3 h): Defensas, registros y pruebas sin clave. Cubre: RNF-03, RNF-04, RNF-05. Se comprueba con: CA-07, CA-08, CA-09.
-- H4 (3 h): Contenedores, página web y guía de operación. Cubre: RNF-06. Se comprueba con: CA-12.
+- H4 (3 h): Contenedores, página web y README. Cubre: RNF-06. Se comprueba con: CA-12.
 - H5 (2 h): Medición de tiempos en modo simulado y real. Cubre: RNF-01, RNF-02. Se comprueba con: CA-10, CA-11.
 
 Las horas son una estimación de planificación con el mismo presupuesto del proyecto de
 portería, no un registro de horas trabajadas.
+
+Los deseables RF-06, RF-07 y RF-08 no tienen criterio de aceptación ni hito propio. Se construyeron junto con H2 y H4. RF-06 lo cubre `tests/test_induccion.py` y MP-20, RF-07 lo cubren MP-21 y MP-22, y RF-08 no tiene prueba automática.
