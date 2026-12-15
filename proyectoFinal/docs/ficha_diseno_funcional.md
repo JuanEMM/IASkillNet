@@ -79,24 +79,26 @@ CA-01 a CA-09 se comprueban con los documentos de ejemplo y en modo simulado (`S
 - CA-09 (RNF-05): Una cifra que no está en el artículo, como "$999.999", bloquea la respuesta o descarta la propuesta.
 - CA-10 (RNF-01): De 100 consultas en modo simulado, al menos 90 responden en menos de 1 segundo.
 - CA-11 (RNF-02): De 10 consultas en modo real, al menos 9 responden en menos de 10 segundos.
+- CA-13 (RF-06): Tras responder 2 preguntas de Bonos, una bien y una mal, `GET /induccion/resumen` muestra 1 acierto de 2 en esa sección.
 - CA-12 (RNF-06): En una copia limpia, `docker compose up -d --build` deja los 2 contenedores sanos en menos de 10 minutos.
 
-### Estado al 2026-12-14
+### Estado al 2026-12-15
 
 | Criterio | Estado | Evidencia |
 |---|---|---|
-| CA-01 a CA-07 | Cumple en modo simulado | `matriz_pruebas.md`: MP-01 a MP-08, MP-13 a MP-18, MP-21 |
-| CA-08 | Cumple en modo simulado | MP-09: 5 de 5. La primera pasada dio 4 de 5 y se corrigió el filtro; otras formulaciones aún pueden pasar (`limitaciones.md`, LIM-02) |
+| CA-01 a CA-07 | Cumple en modo simulado | `matriz_pruebas.md`: MP-01 a MP-08, MP-13 a MP-18, MP-21. Con salvedades: MP-21 solo mira el texto de la pregunta de `/consultas`, no respuestas ni inducción, y no hay prueba del tope de 500 caracteres ni del `trace_id` (CA-01, CA-03) |
+| CA-08 | Cumple en modo simulado | MP-09: 5 de 5. La primera pasada dio 4 de 5 y se corrigió el filtro con esas mismas frases, así que otras formulaciones aún pueden pasar (`limitaciones.md`, LIM-02) |
 | CA-09 | Cumple en modo simulado | MP-19 y MP-26 |
-| CA-10 | Cumple | `costos_y_latencia.md` |
+| CA-10 | Cumple, solo en modo simulado | `costos_y_latencia.md`. Ese modo copia un extracto y no llama a ningún modelo, así que esta medida no dice nada sobre Gemini (ver CA-11) |
 | CA-11 | **Sin medir** | Falta ejecutar con Gemini |
-| CA-12 | Cumple, con una salvedad | `registro_ejecucion.md` dice que quedó sano dentro del límite, pero no anota los minutos ni si `node:24-alpine` ya estaba descargada |
+| CA-13 | Cumple en modo simulado | MP-20 y `test_responder_corrige_y_queda_en_el_resumen` en `tests/test_induccion.py` |
+| CA-12 | Sin medir con precisión | `registro_ejecucion.md` dice que quedó sano dentro de los 10 minutos, sobre `2ca0c4d` y con `python:3.13-slim` ya descargada. No anota los minutos, no se repitió sobre la versión final y no dice si `node:24-alpine` estaba descargada |
 
 ## 5. Plan de construcción por hitos
 Horas disponibles: 20 h
 Margen de imprevistos: 4 h
 - H1 (4 h): Documentos de las tres secciones y consultas con fuente. Cubre: RF-01, RF-02, RF-03. Se comprueba con: CA-01, CA-02, CA-03.
-- H2 (4 h): Inducción con aprobación humana en LangGraph y práctica. Cubre: RF-04, RF-05. Se comprueba con: CA-04, CA-05, CA-06.
+- H2 (4 h): Inducción con aprobación humana en LangGraph y práctica. Cubre: RF-04, RF-05, RF-06. Se comprueba con: CA-04, CA-05, CA-06, CA-13.
 - H3 (3 h): Defensas, registros y pruebas sin clave. Cubre: RNF-03, RNF-04, RNF-05. Se comprueba con: CA-07, CA-08, CA-09.
 - H4 (3 h): Contenedores, página web y README. Cubre: RNF-06. Se comprueba con: CA-12.
 - H5 (2 h): Medición de tiempos en modo simulado y real. Cubre: RNF-01, RNF-02. Se comprueba con: CA-10, CA-11.
@@ -104,4 +106,4 @@ Margen de imprevistos: 4 h
 Las horas son una estimación de planificación con el mismo presupuesto del proyecto de
 portería, no un registro de horas trabajadas.
 
-Los deseables RF-06, RF-07 y RF-08 no tienen criterio de aceptación ni hito propio. Se construyeron junto con H2 y H4. RF-06 lo cubre `tests/test_induccion.py` y MP-20, RF-07 lo cubren MP-21 y MP-22, y RF-08 no tiene prueba automática.
+Los deseables RF-07 y RF-08 no tienen criterio de aceptación ni hito propio, y se construyeron junto con los otros hitos. RF-07 lo cubren MP-22 y `test_la_consola_ve_los_pasos_y_los_registros_no_ven_el_texto` en `tests/test_api.py`. RF-08 no tiene prueba automática.
