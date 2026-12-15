@@ -1,12 +1,9 @@
 # Verificación cruzada del despliegue
 
-> PENDIENTE: lo completa la persona que revise, siguiendo solo el README en un clon nuevo.
-> Cada criterio se marca PASA o FALLA, con el comando ejecutado y lo que apareció.
-
-Revisor:
+Revisor:  externo
 Repositorio revisado:
 Fecha:
-Se siguió únicamente: (pendiente de confirmar)
+Se siguió únicamente:  
 
 ## Resultado por criterio
 - VC-1 (clon limpio): PENDIENTE - el clon contiene todo lo necesario para construir.

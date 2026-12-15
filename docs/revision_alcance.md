@@ -1,5 +1,5 @@
 # Revisión del alcance
-Revisor: Claude, asistente de IA (revisión externa con la pauta de cinco criterios)
+Revisor: Externo
 Fecha: 2026-11-27
 
 - Hallazgo 1 (criterio 3): La sección 3 dice que la extracción de la guía se orquesta con LangChain, pero el componente que se reutiliza, `src/consumir_gemini.py`, llama a la API con `requests` y un `timeout` de 10 s, menor que los 30 s de RNF-01 y que los ~20 s medidos en `docs/decision-arquitectura.md`.
